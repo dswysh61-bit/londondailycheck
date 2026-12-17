@@ -2,313 +2,22 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>מרכז המעקב · לונדון</title>
-  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-</head>
-<body>
-  <div id="root"></div>
-  <script>
-const {
-  useState,
-  useEffect,
-  useCallback,
-  Component
-} = React;
-const FALLBACK = [{
-  title: "צעדה פרו-פלסטינית ענקית במרכז לונדון — עשרות אלפי משתתפים",
-  desc: "מפגינים צעדו מהייד פארק לכיכר הפרלמנט בקריאה להפסקת אש בעזה. המשטרה העריכה כ-40,000 משתתפים שנאספו בקריאה לאמברגו נשק על ישראל.",
-  source: "Guardian",
-  color: "#4a9d7a",
-  date: new Date(Date.now() - 3600000 * 2).toISOString(),
-  link: "https://palestinecampaign.org/events/",
-  score: 3
-}, {
-  title: "PSC מכריזה על סדרת הפגנות שבועיות מחוץ לפרלמנט הבריטי",
-  desc: "ארגון PSC הכריז על ויג'ילים שבועיים ליד ווסטמינסטר, בדרישה שממשלת בריטניה תטיל אמברגו נשק על ישראל.",
-  source: "PSC",
-  color: "#c9a84c",
-  date: new Date(Date.now() - 3600000 * 5).toISOString(),
-  link: "https://palestinecampaign.org/events/",
-  score: 3
-}, {
-  title: "מספר הנפגעים בעזה עולה על 50,000 בעוד שיחות הפסקת האש נתקלות בקשיים",
-  desc: "סוכנויות האו\"ם מזהירות מפני מצב הומניטרי קטסטרופלי, בעוד מגשרים בינלאומיים מתקשים לחדש את המשא ומתן.",
-  source: "Al Jazeera",
-  color: "#e8a020",
-  date: new Date(Date.now() - 3600000 * 7).toISOString(),
-  link: "https://www.aljazeera.com",
-  score: 2
-}, {
-  title: "עובדי NHS לונדון מפגינים מחוץ למשרד הבריאות למען פלסטין",
-  desc: "מאות עובדי שירות הבריאות הלאומי התכנסו ברחבי לונדון בקריאה לסיום מיידי של הפעולות הצבאיות הישראליות בעזה.",
-  source: "BBC",
-  color: "#c0392b",
-  date: new Date(Date.now() - 3600000 * 11).toISOString(),
-  link: "https://www.bbc.co.uk",
-  score: 3
-}, {
-  title: "סטודנטים ב-UCL וב-SOAS מחדשים מחנות הסולידריות",
-  desc: "סטודנטים הקימו מחדש מחנות מחאה בשתי אוניברסיטאות לונדוניות ומתחדשים בדרישות לניתוק השקעות מחברות ישראליות.",
-  source: "Independent",
-  color: "#7b68ee",
-  date: new Date(Date.now() - 3600000 * 18).toISOString(),
-  link: "https://www.independent.co.uk",
-  score: 2
-}, {
-  title: "בריטניה שוקלת סנקציות נוספות על ישראל בעקבות לחץ פרלמנטרי",
-  desc: "חברי פרלמנט מהאגף השמאלי קוראים לממשלה להרחיב את הגבלות הנשק ולהכיר בפשעי מלחמה נגד אזרחים פלסטינים.",
-  source: "Guardian",
-  color: "#4a9d7a",
-  date: new Date(Date.now() - 3600000 * 22).toISOString(),
-  link: "https://www.theguardian.com",
-  score: 1
-}];
-const R2J = "https://api.rss2json.com/v1/api.json?rss_url=";
-const GN = "https://news.google.com/rss/search?hl=en-GB&gl=GB&ceid=GB:en&q=";
-const FEEDS = [{
-  name: "Al Jazeera",
-  color: "#e8a020",
-  urls: [R2J + encodeURIComponent("https://www.aljazeera.com/xml/rss/all.xml"), R2J + encodeURIComponent("https://www.aljazeera.com/feed/")]
-}, {
-  name: "BBC",
-  color: "#c0392b",
-  urls: [R2J + encodeURIComponent("https://feeds.bbci.co.uk/news/world/rss.xml"), R2J + encodeURIComponent("https://feeds.bbci.co.uk/news/rss.xml")]
-}, {
-  name: "Guardian",
-  color: "#4a9d7a",
-  urls: [R2J + encodeURIComponent("https://www.theguardian.com/world/rss"), R2J + encodeURIComponent("https://www.theguardian.com/uk/rss")]
-}, {
-  name: "Independent",
-  color: "#7b68ee",
-  urls: [R2J + encodeURIComponent("https://www.independent.co.uk/news/world/rss"), R2J + encodeURIComponent("https://www.independent.co.uk/rss")]
-}, {
-  name: "Reuters",
-  color: "#ff6600",
-  urls: [R2J + encodeURIComponent("https://feeds.reuters.com/reuters/worldNews"), R2J + encodeURIComponent("https://feeds.reuters.com/reuters/topNews")]
-}, {
-  name: "Middle East Eye",
-  color: "#00a651",
-  urls: [R2J + encodeURIComponent("https://www.middleeasteye.net/rss")]
-}, {
-  name: "Private Eye",
-  color: "#d4145a",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("site:private-eye.co.uk"))]
-}, {
-  name: "Morning Star",
-  color: "#b22222",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("site:morningstaronline.co.uk Palestine"))]
-}];
-// סריקה נוספת: חיפוש חופשי בכל העיתונות הבריטית (Google News) — תופס כתבות שלא מופיעות בפידים הראשיים
-const SEARCH_SCANS = [{
-  name: "סריקה: הפגנות לונדון",
-  color: "#5dade2",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("Palestine protest London when:2d"))]
-}, {
-  name: "סריקה: מצעדים וויג'ילים",
-  color: "#48c9b0",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("(march OR vigil OR rally) Gaza UK when:2d"))]
-}, {
-  name: "סריקה: פעולה ישירה",
-  color: "#af7ac5",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("(\"Palestine Action\" OR encampment OR occupation) UK Israel when:3d"))]
-}, {
-  name: "סריקה: שגרירות/משטרה",
-  color: "#f5b041",
-  urls: [R2J + encodeURIComponent(GN + encodeURIComponent("(\"Israeli embassy\" OR \"Met Police\") protest London when:3d"))]
-}];
-const ALL_SOURCES = [...FEEDS, ...SEARCH_SCANS];
-const IG_ACCOUNTS = [{
-  handle: "palestinesolidarityuk",
-  desc: "PSC UK — הארגון הראשי לסולידריות",
-  tag: "ראשי",
-  url: "https://www.instagram.com/palestinesolidarityuk"
-}, {
-  handle: "healthworkersandallies4pal",
-  desc: "עובדי בריאות ועמיתים למען פלסטין",
-  tag: "בריאות",
-  url: "https://www.instagram.com/healthworkersandallies4pal"
-}, {
-  handle: "actionswithimpact",
-  desc: "פעולות עם השפעה — הפגנות ואקטיביזם",
-  tag: "פעולה",
-  url: "https://www.instagram.com/actionswithimpact/"
-}, {
-  handle: "lewishamgreenwichcnd",
-  desc: "Lewisham & Greenwich CND — נגד נשק גרעיני",
-  tag: "מקומי",
-  url: "https://www.instagram.com/lewishamgreenwichcnd/"
-}, {
-  handle: "uclactionforpalestine",
-  desc: "UCL — אקטיביזם סטודנטיאלי אוניברסיטת לונדון",
-  tag: "סטודנטים",
-  url: "https://www.instagram.com/uclactionforpalestine/"
-}, {
-  handle: "soasliberatedzone",
-  desc: "SOAS לונדון — אזור משוחרר",
-  tag: "סטודנטים",
-  url: "https://www.instagram.com/soasliberatedzone"
-}, {
-  handle: "ijan_uk",
-  desc: "IJAN UK — יהודים נגד אפרטהייד",
-  tag: "יהודי",
-  url: "https://www.instagram.com/ijan_uk"
-}, {
-  handle: "palestineprotestsuk",
-  desc: "Palestine Protests UK — ריכוז הפגנות בבריטניה",
-  tag: "הפגנות",
-  url: "https://www.instagram.com/palestineprotestsuk/"
-}, {
-  handle: "syriasolidarityuk",
-  desc: "Syria Solidarity Campaign — קמפיין סולידריות עם סוריה",
-  tag: "קמפיין",
-  url: "https://www.instagram.com/syriasolidarityuk/"
-}, {
-  handle: "essad_48",
-  desc: "Essad_48",
-  tag: "פעיל",
-  url: "https://www.instagram.com/essad_48/"
-}, {
-  handle: "friendsofalaqsa",
-  desc: "Friends of Al-Aqsa — חברים של אל-אקצא",
-  tag: "ארגון",
-  url: "https://www.instagram.com/friendsofalaqsa/"
-}, {
-  handle: "soaspalestinesocietybackup",
-  desc: "SOAS Palestine Society — חשבון גיבוי",
-  tag: "סטודנטים",
-  url: "https://www.instagram.com/soaspalestinesocietybackup/"
-}, {
-  handle: "uor_friendsofpal",
-  desc: "University of Reading — Friends of Palestine",
-  tag: "סטודנטים",
-  url: "https://www.instagram.com/uor_friendsofpal/"
-}, {
-  handle: "lseforpalestine",
-  desc: "LSE for Palestine — סטודנטים ב-LSE",
-  tag: "סטודנטים",
-  url: "https://www.instagram.com/lseforpalestine/"
-}, {
-  handle: "palforumuk",
-  desc: "Palestinian Forum in Britain — הפורום הפלסטיני בבריטניה",
-  tag: "ארגון",
-  url: "https://www.instagram.com/palforumuk/"
-}, {
-  handle: "cnd_uk",
-  desc: "CND UK — הקמפיין לפירוק נשק גרעיני",
-  tag: "ארגון",
-  url: "https://www.instagram.com/cnd_uk/"
-}, {
-  handle: "stwuk",
-  desc: "Stop the War Coalition — עצרו את המלחמה",
-  tag: "ראשי",
-  url: "https://www.instagram.com/stwuk/"
-}, {
-  handle: "mab.national",
-  desc: "MAB — Muslim Association of Britain",
-  tag: "ארגון",
-  url: "https://www.instagram.com/mab.national/"
-}];
-// הגנה מכפילויות — אותו handle לא יופיע פעמיים
-const IG_UNIQUE = IG_ACCOUNTS.filter((a, i, arr) => arr.findIndex(b => b.handle.toLowerCase() === a.handle.toLowerCase()) === i);
-function normTitle(t) {
-  return (t || "").toLowerCase().replace(/\s+-\s+[^-]+$/, "").replace(/[^a-z0-9\u0590-\u05ff ]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
-}
-function stripHtml(h) {
-  return (h || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').trim();
-}
-function timeAgo(d) {
-  try {
-    const h = Math.floor((Date.now() - new Date(d)) / 3600000);
-    if (h < 1) return "לפני פחות משעה";
-    if (h < 24) return `לפני ${h} שעות`;
-    return `לפני ${Math.floor(h / 24)} ימים`;
-  } catch {
-    return "";
-  }
-}
-function score(text) {
-  const t = (text || "").toLowerCase();
-  const protest = ["protest", "demonstration", "march", "rally", "demo", "vigil", "activists", "ceasefire", "encampment", "occupation", "blockade", "sit-in", "walkout", "arrest", "palestine action", "boycott"].some(k => t.includes(k));
-  const topic = ["palestine", "palestinian", "gaza", "israel", "west bank", "hamas", "rafah", "jenin", "al-aqsa", "zionist", "idf", "lebanon", "hezbollah"].some(k => t.includes(k));
-  const london = ["london", "westminster", "uk ", "britain", "british", "trafalgar", "downing", "kensington", "met police", "whitehall", "embassy", "soas", "ucl", "lse", "kings college"].some(k => t.includes(k));
-  if (topic && protest && london) return 3;
-  if (topic && protest) return 2;
-  if (topic) return 1;
-  return 0;
-}
-async function fetchFeed(feed, urlIdx = 0, attempt = 0) {
-  const url = feed.urls[urlIdx];
-  try {
-    const r = await fetch(url, {
-      signal: AbortSignal.timeout(13000)
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
-    if (data.status !== "ok") throw new Error(data.message || "RSS שגיאה");
-    return {
-      ok: true,
-      items: data.items || [],
-      feed
-    };
-  } catch (e) {
-    if (attempt < 1) {
-      await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
-      return fetchFeed(feed, urlIdx, attempt + 1);
-    }
-    if (urlIdx + 1 < feed.urls.length) {
-      return fetchFeed(feed, urlIdx + 1, 0);
-    }
-    return {
-      ok: false,
-      error: e.message,
-      feed
-    };
-  }
-}
-class ErrorBoundary extends Component {
-  state = {
-    err: null
-  };
-  static getDerivedStateFromError(e) {
-    return {
-      err: e.message
-    };
-  }
-  render() {
-    if (this.state.err) return /*#__PURE__*/React.createElement("div", {
-      style: {
-        padding: 32,
-        color: "#ff6b6b",
-        fontFamily: "Heebo,sans-serif",
-        fontSize: 14,
-        direction: "rtl"
-      }
-    }, /*#__PURE__*/React.createElement("strong", null, "שגיאה לא צפויה:"), " ", this.state.err, /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("button", {
-      onClick: () => this.setState({
-        err: null
-      }),
-      style: {
-        marginTop: 12,
-        padding: "8px 16px",
-        cursor: "pointer",
-        background: "#c9a84c",
-        border: "none",
-        borderRadius: 4,
-        fontFamily: "Heebo,sans-serif"
-      }
-    }, "נסה שוב"));
-    return this.props.children;
-  }
-}
-const CSS = `
-      @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="theme-color" content="#080909"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="icon" href="icon-192.png"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <meta name="apple-mobile-web-app-title" content="מרכז המעקב"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap"/>
+  <style>
+      
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       :root {
         --bg:#080909; --bg2:#0f1113; --bg3:#161a1d;
         --border:rgba(255,255,255,0.07); --bord2:rgba(255,255,255,0.13);
-        --text:#f0ede6; --text2:#9aa0ab; --text3:#50575f;
+        --text:#f0ede6; --text2:#9aa0ab; --text3:#868d97;
         --gold:#c9a84c; --green:#3d8a5f;
       }
       html { direction: rtl; }
@@ -407,413 +116,811 @@ const CSS = `
       .footer-logo { font-size:14px; font-weight:700; color:var(--text3); }
       .footer-src { font-size:11px; color:var(--text3); letter-spacing:.5px; }
       @media(max-width:600px){ .hero{padding:36px 16px 28px;} .page{padding:24px 16px;} .bar,.tabs{padding:0 16px;} .news-item{padding:16px;} .ev-card{padding:20px;} }
-    `;
-function Skeleton() {
-  return /*#__PURE__*/React.createElement("div", {
-    className: "skel-list"
-  }, [1, .85, .7, .9, .6].map((o, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: "skel-row",
-    style: {
-      opacity: o
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8,
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: 64,
-      height: 18,
-      borderRadius: 3
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: 90,
-      height: 18,
-      borderRadius: 3
-    }
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: "88%",
-      height: 22,
-      marginBottom: 8
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: "68%",
-      height: 22,
-      marginBottom: 10
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: "100%",
-      height: 14,
-      marginBottom: 5
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "skel",
-    style: {
-      width: "80%",
-      height: 14
-    }
-  }))));
-}
-const PROPERTY_GROUPS = [{
-  name: "מאורו",
-  items: ["53442873", "1204525311471875110"]
-}, {
-  name: "ארמון",
-  items: ["802025050929634926", "1345707754331681673", "933242236916672467"]
-}];
-const PROP_KEY = "hub_props_v1";
-function loadProps() {
-  try { return JSON.parse(localStorage.getItem(PROP_KEY)) || {}; } catch { return {}; }
-}
-function saveProps(d) {
-  try { localStorage.setItem(PROP_KEY, JSON.stringify(d)); } catch {}
-}
-function PropertiesTab() {
-  const [st, setSt] = useState(loadProps);
-  const todayStr = new Date().toLocaleDateString("he-IL");
-  const upd = (id, patch) => setSt(prev => {
-    const next = { ...prev, [id]: { ...(prev[id] || {}), ...patch } };
-    saveProps(next);
-    return next;
-  });
-  const total = PROPERTY_GROUPS.reduce((n, g) => n + g.items.length, 0);
-  const checkedToday = PROPERTY_GROUPS.flatMap(g => g.items).filter(id => st[id]?.checked === todayStr).length;
-  const h = React.createElement;
-  return h(React.Fragment, null,
-    h("div", { className: "sec-h" },
-      h("div", { className: "sec-title" }, "מעקב נכסים להשכרה"),
-      h("div", { className: "sec-count" }, `${checkedToday}/${total} נבדקו היום`)),
-    h("div", { className: "ig-notice" },
-      h("strong", null, "⚠ בדיקה ידנית"), " — Airbnb חוסמת משיכה אוטומטית. פתח כל נכס, בדוק זמינות ולוח שנה, וסמן \"נבדק\". ההערות נשמרות בדפדפן הזה בלבד."),
-    PROPERTY_GROUPS.map(g => h("div", { key: g.name, style: { marginBottom: 28 } },
-      h("div", { className: "prop-group" }, g.name, h("span", { className: "sec-count", style: { marginRight: 10 } }, g.items.length, " נכסים")),
-      h("div", { className: "prop-list" }, g.items.map(id => {
-        const it = st[id] || {};
-        const done = it.checked === todayStr;
-        return h("div", { key: id, className: "prop-card" + (done ? " done" : "") },
-          h("div", { className: "prop-top" },
-            h("div", null,
-              h("div", { className: "ig-handle" }, "Airbnb #", id),
-              h("div", { className: "time" }, it.checked ? `נבדק לאחרונה: ${it.checked}` : "טרם נבדק")),
-            h("a", { className: "ig-open", href: `https://www.airbnb.co.uk/rooms/${id}`, target: "_blank", rel: "noreferrer" }, "פתח ב-Airbnb ←")),
-          h("div", { className: "prop-actions" },
-            h("button", { className: "pill" + (done ? " on" : ""), onClick: () => upd(id, { checked: done ? null : todayStr }) }, done ? "✓ נבדק היום" : "סמן נבדק"),
-            ["פנוי", "תפוס", "חשוד"].map(sv => h("button", { key: sv, className: "pill" + (it.status === sv ? " on" : ""), onClick: () => upd(id, { status: it.status === sv ? null : sv }) }, sv))),
-          h("textarea", { className: "prop-note", placeholder: "הערות (תאריכי הזמנה, שינויים במודעה...)", value: it.note || "", onChange: e => upd(id, { note: e.target.value }) }));
-      })))));
-}
-function App() {
-  const [tab, setTab] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [news, setNews] = useState(null);
-  const [isFallback, setIsFallback] = useState(false);
-  const [errors, setErrors] = useState([]);
-  const [filter, setFilter] = useState("הכל");
-  const [updated, setUpdated] = useState(null);
-  const [logs, setLogs] = useState([]);
-  const fetchNews = useCallback(async () => {
-    setLoading(true);
-    setErrors([]);
-    setIsFallback(false);
-    try {
-      const c = localStorage.getItem("hub_news_he_v2");
-      if (c) {
-        const {
-          data,
-          ts
-        } = JSON.parse(c);
-        if (Date.now() - ts < 5 * 60 * 1000 && data?.length > 0) {
-          setNews(data);
-          setUpdated(new Date(ts).toLocaleTimeString("he-IL"));
-          setLogs(["✓ נטען מהמטמון (פחות מ-5 דקות)"]);
-          setLoading(false);
-          return;
-        }
+          /* ===== תוספות ===== */
+      input,select,textarea { font-family:'Heebo',sans-serif; font-size:16px; background:var(--bg3); color:var(--text); border:1px solid var(--bord2); border-radius:4px; padding:9px 11px; width:100%; min-width:0; }
+      input::placeholder,textarea::placeholder { color:var(--text3); }
+      :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+      [dir=ltr] { text-align:left; }
+      .hero { padding:26px 24px 22px; } .hero-h1 { font-size:clamp(26px,5vw,40px); margin-bottom:6px; }
+      .hero-tag,.hero-h1,.hero-sub { animation:none; opacity:1; }
+      .pill { min-height:34px; } .tab { min-height:48px; }
+      .lnk { background:none; border:none; color:var(--gold); font-size:13px; font-weight:600; padding:6px 0; text-decoration:none; }
+      .btn2 { background:var(--bg3); color:var(--text); border:1px solid var(--bord2); padding:9px 16px; font-weight:600; font-size:13px; border-radius:4px; min-height:40px; }
+      .btn2:hover { border-color:var(--gold); }
+      .danger { color:#ff8a7c; }
+      .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:30px; }
+      .tile { background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:16px 18px; }
+      .tile-l { font-size:12px; color:var(--text2); margin-bottom:4px; }
+      .tile-v { font-size:21px; font-weight:700; line-height:1.3; }
+      .tile-s { font-size:12px; color:var(--text2); margin-top:4px; line-height:1.55; }
+      .sub { font-size:16px; font-weight:700; margin:30px 0 12px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+      .lv { font-size:11px; padding:2px 8px; border-radius:3px; font-weight:700; }
+      .lv3 { background:rgba(231,76,60,.16); color:#ff8a7c; } .lv2 { background:rgba(201,168,76,.15); color:#e0c069; } .lv1 { background:var(--bg3); color:var(--text2); }
+      .tagx { font-size:11px; padding:2px 8px; border-radius:3px; background:var(--bg3); color:var(--text2); }
+      .ok { background:rgba(61,138,95,.18); color:#5cc48e; } .un { background:rgba(201,168,76,.15); color:#e0c069; }
+      .orig { font-size:12px; color:var(--text2); direction:ltr; text-align:right; margin-bottom:6px; line-height:1.5; }
+      .more { margin-top:8px; padding-top:8px; border-top:1px dashed var(--bord2); display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text2); }
+      .more a { text-decoration:underline; text-underline-offset:3px; }
+      .fbar { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+      .ev { background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:16px 18px; margin-bottom:10px; display:flex; gap:16px; }
+      .ev-d { text-align:center; min-width:52px; } .ev-d b { display:block; font-size:26px; line-height:1.1; color:var(--gold); } .ev-d span { font-size:12px; color:var(--text2); }
+      .ev-b { flex:1; min-width:0; } .ev-n { font-size:16px; font-weight:700; line-height:1.4; margin:4px 0; overflow-wrap:anywhere; }
+      .ev-i { font-size:13px; color:var(--text2); overflow-wrap:anywhere; } .ev-a { display:flex; gap:14px; flex-wrap:wrap; margin-top:4px; }
+      .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+      .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+      .cal-h { text-align:center; font-size:12px; color:var(--text2); padding:6px 0; }
+      .cal-c { min-height:64px; background:var(--bg2); border:1px solid var(--border); border-radius:3px; padding:5px; color:var(--text); text-align:right; font-size:12px; display:flex; flex-direction:column; gap:3px; overflow:hidden; }
+      .cal-c.today { border-color:var(--gold); } .cal-c.sel { background:var(--bg3); border-color:#f0ede6; } .cal-c.has b { color:var(--gold); }
+      .cal-e { background:rgba(201,168,76,.18); color:#ecd08a; border-radius:2px; padding:1px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+      .cal-dot { display:none; }
+      .wk { border:1px solid var(--border); border-radius:4px; padding:12px 14px; margin-bottom:8px; } .wk-h { font-weight:700; font-size:14px; margin-bottom:6px; } .wk-h.t { color:var(--gold); }
+      .map { height:430px; border-radius:4px; border:1px solid var(--bord2); z-index:1; background:var(--bg3); direction:ltr; }
+      .leaflet-popup-content { font-family:'Heebo',sans-serif; direction:rtl; text-align:right; color:#111; } .leaflet-popup-content a { color:#7a5c00; text-decoration:underline; }
+      .modal { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.72); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:16px; }
+      .box { background:var(--bg2); border:1px solid var(--bord2); border-radius:6px; padding:20px; width:100%; max-width:560px; }
+      .fld { display:block; margin-bottom:12px; } .fld > span { display:block; font-size:12px; color:var(--text2); margin-bottom:4px; }
+      .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .g3 { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:10px; }
+      .hist { font-size:12px; color:var(--text2); line-height:1.9; border-top:1px dashed var(--bord2); padding-top:8px; }
+      .chip { display:inline-flex; align-items:center; gap:8px; background:var(--bg3); border:1px solid var(--bord2); border-radius:20px; padding:3px 12px; font-size:13px; } .chip button { background:none; border:none; color:var(--text2); font-size:16px; padding:2px 4px; }
+      .ig-grid { gap:1px; background:var(--border); } .ig-handle { overflow-wrap:anywhere; direction:ltr; text-align:right; }
+      .src { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:4px 18px; font-size:12px; } .src div { overflow-wrap:anywhere; }
+      @media(max-width:600px){
+        .tab { padding:13px 13px; } .tabs { padding:0 6px; } .hero { padding:20px 16px 18px; }
+        .tiles { grid-template-columns:1fr 1fr; gap:8px; } .tile { padding:13px; } .tile-v { font-size:18px; }
+        .fbar { grid-template-columns:1fr 1fr 1fr; } .fbar > :first-child { grid-column:1/-1; } .fbar select { padding:9px 6px; font-size:14px; }
+        .cal-c { min-height:48px; align-items:center; } .cal-e { display:none; } .cal-dot { display:block; font-size:11px; font-weight:700; color:#080909; background:var(--gold); border-radius:9px; padding:0 7px; }
+        .g3 { grid-template-columns:1fr 1fr; } .g3 > :first-child { grid-column:1/-1; } .ev { padding:14px; gap:12px; } .map { height:62vh; }
       }
-    } catch {}
-    const newLogs = [];
-    const errs = [];
-    const found = [];
-    const results = await Promise.all(ALL_SOURCES.map(f => fetchFeed(f)));
-    const seen = new Set();
-    results.forEach(res => {
-      if (res.ok) {
-        let matched = 0;
-        (res.items || []).forEach(item => {
-          const combined = (item.title || "") + " " + stripHtml(item.description || "");
-          const s = score(combined);
-          const key = normTitle(item.title) || item.link;
-          if (s > 0 && !seen.has(key)) {
-            seen.add(key);
-            matched++;
-            found.push({
-              title: item.title || "ללא כותרת",
-              desc: stripHtml(item.description || "").slice(0, 200),
-              link: item.link || "#",
-              date: item.pubDate || new Date().toISOString(),
-              source: res.feed.name,
-              color: res.feed.color,
-              score: s
-            });
-          }
-        });
-        newLogs.push(`✓ ${res.feed.name}: ${res.items.length} פריטים · ${matched} רלוונטיים`);
-      } else {
-        errs.push(res.feed.name + ": " + res.error);
-        newLogs.push(`✗ ${res.feed.name}: ${res.error}`);
-      }
+      @media(prefers-reduced-motion:reduce){ * { animation:none !important; transition:none !important; } }
+</style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script id="core">
+// ===== לוגיקה משותפת לאתר ולסורק האוטומטי (scripts/collect.mjs קורא את הבלוק הזה מתוך index.html) =====
+const HUB = (() => {
+  const GN = q => "https://news.google.com/rss/search?hl=en-GB&gl=GB&ceid=GB:en&q=" + encodeURIComponent(q);
+  const SOURCES = [
+    { name: "Al Jazeera", color: "#e8a020", url: "https://www.aljazeera.com/xml/rss/all.xml" },
+    { name: "BBC", color: "#e0584a", url: "https://feeds.bbci.co.uk/news/uk/rss.xml" },
+    { name: "BBC", color: "#e0584a", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { name: "Guardian", color: "#4a9d7a", url: "https://www.theguardian.com/uk-news/rss" },
+    { name: "Guardian", color: "#4a9d7a", url: "https://www.theguardian.com/world/rss" },
+    { name: "Independent", color: "#8f7ff0", url: "https://www.independent.co.uk/news/uk/rss" },
+    { name: "Independent", color: "#8f7ff0", url: "https://www.independent.co.uk/news/world/rss" },
+    { name: "Reuters", color: "#ff6600", url: GN("site:reuters.com (Gaza OR Israel OR Palestinian) when:3d") },
+    { name: "Middle East Eye", color: "#00a651", url: "https://www.middleeasteye.net/rss" },
+    { name: "Private Eye", color: "#e5407f", url: GN("site:private-eye.co.uk") },
+    { name: "Morning Star", color: "#d24a4a", url: GN("site:morningstaronline.co.uk Palestine when:7d") },
+    { name: "סריקה: הפגנות לונדון", color: "#5dade2", url: GN("Palestine protest London when:4d"), scan: true },
+    { name: "סריקה: מצעדים וויג'ילים", color: "#48c9b0", url: GN("(march OR vigil OR rally) Gaza UK when:4d"), scan: true },
+    { name: "סריקה: פעולה ישירה", color: "#bb8fce", url: GN("(\"Palestine Action\" OR encampment OR occupation) UK Israel when:4d"), scan: true },
+    { name: "סריקה: שגרירות/משטרה", color: "#f5b041", url: GN("(\"Israeli embassy\" OR \"Met Police\") protest London when:4d"), scan: true }
+  ];
+  const POLICE_SCAN = GN("\"Met Police\" (conditions OR \"Public Order Act\") (march OR protest) London when:14d");
+  const THREAT_URL = "https://www.mi5.gov.uk/UKThreatLevel/UKThreatLevel.xml";
+
+  const KEYWORDS = {
+    topic: ["palestine", "palestinian", "gaza", "israel", "israeli", "west bank", "hamas", "rafah", "jenin", "al-aqsa", "zionist", "idf", "lebanon", "hezbollah"],
+    protest: ["protest", "protester", "demonstration", "demonstrator", "march", "marches", "marched", "rally", "rallies", "vigil", "activist", "encampment", "blockade", "sit-in", "walkout", "arrest", "palestine action", "boycott", "picket"],
+    london: ["london", "westminster", "trafalgar square", "downing street", "kensington", "met police", "metropolitan police", "whitehall", "parliament square", "soas", "ucl", "lse", "king's college"],
+    high: ["israeli embassy", "embassy of israel", "synagogue", "antisemitic", "antisemitism", "bomb", "stabbing", "stabbed", "terror attack", "terrorist"]
+  };
+  const UK = ["uk", "britain", "british", "england", "scotland", "wales", "manchester", "birmingham", "glasgow", "edinburgh", "leeds", "bristol", "home secretary", "starmer"];
+
+  // מיקומים מוכרים בלונדון (קואורדינטות מקורבות, לסימון במפה)
+  const PLACES = {
+    "trafalgar square": [51.5080, -0.1281], "parliament square": [51.5007, -0.1268], "downing street": [51.5034, -0.1276], "whitehall": [51.5045, -0.1264],
+    "victoria embankment": [51.5069, -0.1218], "embankment": [51.5074, -0.1223], "hyde park corner": [51.5027, -0.1527], "hyde park": [51.5073, -0.1657], "speakers' corner": [51.5127, -0.1591], "marble arch": [51.5131, -0.1589],
+    "park lane": [51.5085, -0.1553], "piccadilly circus": [51.5101, -0.1340], "piccadilly": [51.5078, -0.1395], "green park": [51.5067, -0.1428], "oxford circus": [51.5152, -0.1419], "oxford street": [51.5153, -0.1449], "regent street": [51.5108, -0.1387],
+    "portland place": [51.5187, -0.1444], "broadcasting house": [51.5188, -0.1437], "bbc": [51.5188, -0.1437], "russell square": [51.5218, -0.1260], "malet street": [51.5212, -0.1303], "soas": [51.5222, -0.1290], "ucl": [51.5246, -0.1340], "gower street": [51.5230, -0.1325],
+    "lse": [51.5144, -0.1165], "king's college": [51.5115, -0.1160], "strand": [51.5110, -0.1190], "aldwych": [51.5131, -0.1174], "lincoln's inn fields": [51.5163, -0.1163], "holborn": [51.5174, -0.1201], "euston": [51.5282, -0.1337], "king's cross": [51.5308, -0.1238], "st pancras": [51.5314, -0.1261],
+    "waterloo bridge": [51.5086, -0.1168], "waterloo": [51.5031, -0.1132], "westminster bridge": [51.5009, -0.1219], "victoria station": [51.4952, -0.1441], "westminster": [51.4995, -0.1270], "vauxhall": [51.4861, -0.1229], "nine elms": [51.4826, -0.1316], "us embassy": [51.4826, -0.1316], "american embassy": [51.4826, -0.1316],
+    "israeli embassy": [51.5060, -0.1907], "kensington high street": [51.5009, -0.1925], "high street kensington": [51.5009, -0.1925], "kensington": [51.5010, -0.1932], "knightsbridge": [51.5015, -0.1607], "harrods": [51.4994, -0.1632], "south kensington": [51.4941, -0.1738], "olympia": [51.4962, -0.2100], "hammersmith": [51.4927, -0.2240], "shepherd's bush": [51.5046, -0.2187], "notting hill": [51.5091, -0.1963], "paddington": [51.5154, -0.1755], "edgware road": [51.5199, -0.1679], "regent's park": [51.5313, -0.1570], "baker street": [51.5226, -0.1571],
+    "old bailey": [51.5155, -0.1020], "royal courts of justice": [51.5136, -0.1133], "st paul's": [51.5138, -0.0984], "bank of england": [51.5142, -0.0885], "liverpool street": [51.5178, -0.0823], "moorgate": [51.5186, -0.0886], "barbican": [51.5202, -0.0938], "london bridge": [51.5079, -0.0877], "tower hill": [51.5098, -0.0766], "aldgate": [51.5143, -0.0755], "whitechapel": [51.5194, -0.0612], "altab ali park": [51.5163, -0.0684], "bethnal green": [51.5270, -0.0549], "shoreditch": [51.5245, -0.0780], "dalston": [51.5461, -0.0751], "hackney": [51.5450, -0.0553], "stratford": [51.5416, -0.0033], "canary wharf": [51.5054, -0.0235], "excel": [51.5082, 0.0294],
+    "islington": [51.5362, -0.1033], "angel": [51.5322, -0.1058], "finsbury park": [51.5642, -0.1065], "camden": [51.5390, -0.1426], "golders green": [51.5724, -0.1941], "hendon": [51.5830, -0.2264], "wembley": [51.5560, -0.2796], "tottenham": [51.5882, -0.0720], "walthamstow": [51.5830, -0.0199],
+    "elephant and castle": [51.4943, -0.1001], "brixton": [51.4627, -0.1145], "clapham": [51.4618, -0.1384], "peckham": [51.4740, -0.0693], "lewisham": [51.4657, -0.0142], "greenwich": [51.4781, -0.0090], "woolwich": [51.4907, 0.0690], "croydon": [51.3727, -0.1099], "ealing": [51.5130, -0.3043], "wandsworth": [51.4571, -0.1928], "battersea": [51.4757, -0.1480], "scotland yard": [51.5029, -0.1246]
+  };
+  const PLACE_KEYS = Object.keys(PLACES).sort((a, b) => b.length - a.length);
+
+  const clean = s => (s || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, "-");
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rxCache = {};
+  function has(text, kw) {
+    const k = clean(kw).trim();
+    if (!k) return false;
+    if (/[^\x00-\x7f]/.test(k)) return text.includes(k);
+    const rx = rxCache[k] || (rxCache[k] = new RegExp("(?:^|[^a-z0-9])" + esc(k) + "(?:'s|s)?(?=$|[^a-z0-9])"));
+    return rx.test(text);
+  }
+  const any = (t, list) => (list || []).some(k => has(t, k));
+  // "March" כחודש הוא לא "צעדה"
+  const noMonth = t => t.replace(/\b\d{1,2}(st|nd|rd|th)? march\b/g, " ").replace(/\bmarch \d{1,4}(st|nd|rd|th)?\b/g, " ").replace(/\b(in|since|until|by|last|early|late|from) march\b(?! (from|to|through|for|in|on|against))/g, " ");
+
+  // דירוג: 3 גבוה, 2 בינוני, 1 נמוך, 0 לא רלוונטי
+  function analyze(text, kw = KEYWORDS) {
+    const t = noMonth(clean(text));
+    const topic = any(t, kw.topic), protest = any(t, kw.protest), high = any(t, kw.high);
+    const ldn = any(t, kw.london) || any(t, KEYWORDS.london), uk = ldn || any(t, UK);
+    const area = ldn ? "london" : uk ? "uk" : "world";
+    let level = 0;
+    if (topic) level = 1;
+    if (topic && (protest || uk)) level = 2;
+    if ((topic && protest && ldn) || (high && ldn) || (topic && high && uk)) level = 3;
+    return { level, area };
+  }
+
+  const STOP = new Set("the a an of in on at to for and or as is are was were with by from after over amid says said uk new be it its that this will has have not his her their he she they into out up".split(" "));
+  const tokens = t => new Set(clean(t).replace(/\s+-\s+[^-]{2,40}$/, "").replace(/[^a-z0-9\u0590-\u05ff ]/g, " ").split(/\s+/).map(w => w.length > 4 ? w.replace(/(ing|ers|er|ed|es|s)$/, "") : w).filter(w => w.length > 2 && !STOP.has(w)));
+  function similar(a, b) {
+    let n = 0;
+    a.forEach(w => b.has(w) && n++);
+    const m = Math.min(a.size, b.size);
+    return m < 3 ? (n === m && a.size === b.size ? 1 : 0) : n / (a.size + b.size - n);
+  }
+  // מאחד כתבות על אותו אירוע (עד 48 שעות הפרש)
+  function cluster(items) {
+    const out = [];
+    items.forEach(it => {
+      const tk = tokens(it.title), ts = +new Date(it.date);
+      const c = out.find(c => Math.abs(c.ts - ts) < 48 * 36e5 && c.tks.some(x => similar(x, tk) >= 0.4));
+      if (c) { if (!c.items.some(x => x.link === it.link)) { c.items.push(it); c.tks.push(tk); c.level = Math.max(c.level, it.level); } }
+      else out.push({ items: [it], tks: [tk], ts, level: it.level });
     });
-    found.sort((a, b) => b.score - a.score || new Date(b.date) - new Date(a.date));
-    setLogs(newLogs);
-    setErrors(errs);
-    const ts = Date.now();
-    if (found.length > 0) {
-      setNews(found);
-      setIsFallback(false);
-      setUpdated(new Date(ts).toLocaleTimeString("he-IL"));
-      try {
-        localStorage.setItem("hub_news_he_v2", JSON.stringify({
-          data: found,
-          ts
-        }));
-      } catch {}
-    } else {
-      setNews(FALLBACK);
-      setIsFallback(true);
-      setUpdated(new Date(ts).toLocaleTimeString("he-IL"));
+    return out;
+  }
+
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const MRX = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  const p2 = n => String(n).padStart(2, "0");
+  const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  function mk(y, m, d, now) {
+    d = +d; m = +m;
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    let guessed = false;
+    if (!y) {
+      guessed = true; y = now.getFullYear();
+      if (new Date(y, m - 1, d, 23, 59) < new Date(+now - 2 * 864e5)) y++;
+    } else { y = +y; if (y < 100) y += 2000; }
+    const x = new Date(y, m - 1, d);
+    if (x.getMonth() !== m - 1) return null;
+    return { date: ymd(x), guessed };
+  }
+  function findDate(text, now = new Date()) {
+    const t = clean(text), hits = [];
+    const add = (i, r) => r && hits.push({ i, ...r });
+    let m;
+    const a = /\b(\d{1,2})[\/.](\d{1,2})[\/.](20\d{2}|2\d)\b/g;
+    while (m = a.exec(t)) add(m.index, mk(m[3], m[2], m[1], now));
+    const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/g;
+    while (m = iso.exec(t)) add(m.index, mk(m[1], m[2], m[3], now));
+    const b = new RegExp("\\b(\\d{1,2})\\s*(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + MRX + "\\b\\.?,?(?:\\s+(20\\d{2}|[2-4]\\d)(?![\\d:.]|\\s*[ap]m))?", "g");
+    while (m = b.exec(t)) add(m.index, mk(m[3], MON[m[2].slice(0, 3)], m[1], now));
+    const c = new RegExp("\\b" + MRX + "\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d|\\s*[ap]m)(?:,?\\s+(20\\d{2}))?", "g");
+    while (m = c.exec(t)) add(m.index, mk(m[3], MON[m[1].slice(0, 3)], m[2], now));
+    hits.sort((x, y) => x.i - y.i);
+    return hits[0] || null;
+  }
+  function to24(h, mi, ap) {
+    h = +h; mi = +(mi || 0);
+    if (ap === "pm" && h < 12) h += 12;
+    if (ap === "am" && h === 12) h = 0;
+    return h < 24 && mi < 60 ? p2(h) + ":" + p2(mi) : "";
+  }
+  function findTime(text) {
+    const t = clean(text).replace(/\b(\d)\.(?=[ap]\.?m)/g, "$1").replace(/\b([ap])\.m\b\.?/g, "$1m").replace(/\b12\s*noon\b|\bnoon\b|\bmidday\b/g, "12pm");
+    let m = t.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap]m)?\s*(?:-|to|until|till)\s*(\d{1,2})(?:[:.](\d{2}))?\s*([ap]m)\b/);
+    if (m) {
+      const end = to24(m[4], m[5], m[6]);
+      let ap = m[3];
+      if (!ap && +m[1] <= 12) { ap = m[6]; if (to24(m[1], m[2], ap) > end) ap = ap === "pm" ? "am" : "pm"; }
+      return { time: to24(m[1], m[2], ap), end };
     }
+    m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\s*(?:-|to|until)\s*([01]?\d|2[0-3]):([0-5]\d)\b/);
+    if (m) return { time: to24(m[1], m[2]), end: to24(m[3], m[4]) };
+    m = t.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap]m)\b/);
+    if (m) return { time: to24(m[1], m[2], m[3]), end: "" };
+    m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    return m ? { time: to24(m[1], m[2]), end: "" } : { time: "", end: "" };
+  }
+  const POST = /\b(E|EC|N|NW|SE|SW|W|WC)\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i;
+  const ANYPOST = /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i;
+  function findPlace(text) {
+    const t = clean(text);
+    const k = PLACE_KEYS.find(k => has(t, k));
+    return k ? { name: k, lat: PLACES[k][0], lng: PLACES[k][1] } : null;
+  }
+  const isLondon = s => /\blondon\b/i.test(s || "") || POST.test(s || "") || !!findPlace(s || "");
+  function kindOf(s) {
+    const t = clean(s);
+    if (/\bonline\b|webinar|zoom/.test(t)) return "מקוון";
+    if (/vigil/.test(t)) return "ויג'יל";
+    if (/national march|demonstration|\bmarch\b|\brally\b|\bdemo\b/.test(noMonth(t))) return "הפגנה / צעדה";
+    if (/boycott|day of action|picket|protest|blockade|action\b/.test(t)) return "פעולת מחאה";
+    return "כנס / אירוע";
+  }
+  const title1 = s => s.replace(/^[\s\p{Extended_Pictographic}\uFE0F#*•|-]+/u, "").trim();
+  // חילוץ אירוע מטקסט חופשי: פוסט, פלייר או צילום מסך
+  function extractEvent(text, now = new Date()) {
+    const lines = (text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const d = findDate(text, now), tm = findTime(text);
+    let loc = "";
+    const L = lines.find(s => /^(?:[^a-z0-9]*\u{1F4CD}|[^a-z0-9]*(?:location|venue|where|place|meet(?:ing)?(?: point)?|assemble(?: at)?|assembly(?: point)?)\b\s*[:\-–]?)/iu.test(s));
+    if (L) loc = L.replace(/^[^a-z0-9\u{1F4CD}]*\u{1F4CD}?\s*/iu, "").replace(/^(location|venue|where|place|meet(ing)?( point)?|assemble( at)?|assembly( point)?)\b\s*[:\-–]?\s*/i, "");
+    if (!loc) {
+      const pl = lines.find(s => ANYPOST.test(s)) || lines.find(s => /\boutside\b/i.test(s));
+      if (pl && pl.length < 110) loc = title1(pl);
+    }
+    if (!loc) { const f = findPlace(text); if (f) loc = f.name.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/'S\b/g, "'s"); }
+    let route = "";
+    const r = text.match(/\b(?:march(?:ing)?|route|walk)\b[^.\n]{0,30}?\bfrom\s+([^.\n,]{3,40}?)\s+to\s+([^.\n,!]{3,40})/i);
+    if (r) route = r[1].trim() + " > " + r[2].trim();
+    const title = lines.map(title1).find(s => s.replace(/[^a-z\u0590-\u05ff]/gi, "").length > 7 && s !== loc && !/^(when|date|time|location|where|venue)\b/i.test(s) && !/^https?:/.test(s) && !/^@?[\w.]+$/.test(s)) || "";
+    return { title: title.slice(0, 120), date: d ? d.date : "", guessedYear: !!(d && d.guessed), time: tm.time, end: tm.end, location: loc.slice(0, 120), route, kind: kindOf(text) };
+  }
+  function dedupeEvents(list) {
+    const out = [];
+    list.forEach(e => {
+      const tk = tokens(e.title.replace(/\(.*?\)/g, ""));
+      const dup = out.find(o => o.date === e.date && (o.id === e.id || similar(tokens(o.title.replace(/\(.*?\)/g, "")), tk) >= 0.5));
+      if (!dup) out.push(e);
+    });
+    return out.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+  }
+  const strip = h => (h || "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;|&#xa0;/gi, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&(rsquo|lsquo|apos);/g, "'").replace(/&(ndash|mdash);/g, "-").replace(/&hellip;/g, "…").replace(/&amp;/g, "&").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const policeRelevant = s => { const t = noMonth(clean(s)); return any(t, ["protest", "demonstration", "march", "rally", "public order", "counter-protest", "palestine", "assembly"]); };
+  const threatOf = s => { const m = clean(s).match(/(?:level:?|is)\s+(low|moderate|substantial|severe|critical)/); return m ? m[1].toUpperCase() : null; };
+  return { SOURCES, POLICE_SCAN, THREAT_URL, KEYWORDS, PLACES, GN, analyze, cluster, tokens, similar, findDate, findTime, findPlace, isLondon, kindOf, extractEvent, dedupeEvents, strip, policeRelevant, threatOf, ymd, has, clean, POST };
+})();
+</script>
+  <script>
+const IG_ACCOUNTS = [{
+  handle: "palestinesolidarityuk",
+  desc: "PSC UK — הארגון הראשי לסולידריות",
+  tag: "ראשי",
+  url: "https://www.instagram.com/palestinesolidarityuk"
+}, {
+  handle: "healthworkersandallies4pal",
+  desc: "עובדי בריאות ועמיתים למען פלסטין",
+  tag: "בריאות",
+  url: "https://www.instagram.com/healthworkersandallies4pal"
+}, {
+  handle: "actionswithimpact",
+  desc: "פעולות עם השפעה — הפגנות ואקטיביזם",
+  tag: "פעולה",
+  url: "https://www.instagram.com/actionswithimpact/"
+}, {
+  handle: "lewishamgreenwichcnd",
+  desc: "Lewisham & Greenwich CND — נגד נשק גרעיני",
+  tag: "מקומי",
+  url: "https://www.instagram.com/lewishamgreenwichcnd/"
+}, {
+  handle: "uclactionforpalestine",
+  desc: "UCL — אקטיביזם סטודנטיאלי אוניברסיטת לונדון",
+  tag: "סטודנטים",
+  url: "https://www.instagram.com/uclactionforpalestine/"
+}, {
+  handle: "soasliberatedzone",
+  desc: "SOAS לונדון — אזור משוחרר",
+  tag: "סטודנטים",
+  url: "https://www.instagram.com/soasliberatedzone"
+}, {
+  handle: "ijan_uk",
+  desc: "IJAN UK — יהודים נגד אפרטהייד",
+  tag: "יהודי",
+  url: "https://www.instagram.com/ijan_uk"
+}, {
+  handle: "palestineprotestsuk",
+  desc: "Palestine Protests UK — ריכוז הפגנות בבריטניה",
+  tag: "הפגנות",
+  url: "https://www.instagram.com/palestineprotestsuk/"
+}, {
+  handle: "syriasolidarityuk",
+  desc: "Syria Solidarity Campaign — קמפיין סולידריות עם סוריה",
+  tag: "קמפיין",
+  url: "https://www.instagram.com/syriasolidarityuk/"
+}, {
+  handle: "essad_48",
+  desc: "Essad_48",
+  tag: "פעיל",
+  url: "https://www.instagram.com/essad_48/"
+}, {
+  handle: "friendsofalaqsa",
+  desc: "Friends of Al-Aqsa — חברים של אל-אקצא",
+  tag: "ארגון",
+  url: "https://www.instagram.com/friendsofalaqsa/"
+}, {
+  handle: "soaspalestinesocietybackup",
+  desc: "SOAS Palestine Society — חשבון גיבוי",
+  tag: "סטודנטים",
+  url: "https://www.instagram.com/soaspalestinesocietybackup/"
+}, {
+  handle: "uor_friendsofpal",
+  desc: "University of Reading — Friends of Palestine",
+  tag: "סטודנטים",
+  url: "https://www.instagram.com/uor_friendsofpal/"
+}, {
+  handle: "lseforpalestine",
+  desc: "LSE for Palestine — סטודנטים ב-LSE",
+  tag: "סטודנטים",
+  url: "https://www.instagram.com/lseforpalestine/"
+}, {
+  handle: "palforumuk",
+  desc: "Palestinian Forum in Britain — הפורום הפלסטיני בבריטניה",
+  tag: "ארגון",
+  url: "https://www.instagram.com/palforumuk/"
+}, {
+  handle: "cnd_uk",
+  desc: "CND UK — הקמפיין לפירוק נשק גרעיני",
+  tag: "ארגון",
+  url: "https://www.instagram.com/cnd_uk/"
+}, {
+  handle: "stwuk",
+  desc: "Stop the War Coalition — עצרו את המלחמה",
+  tag: "ראשי",
+  url: "https://www.instagram.com/stwuk/"
+}, {
+  handle: "mab.national",
+  desc: "MAB — Muslim Association of Britain",
+  tag: "ארגון",
+  url: "https://www.instagram.com/mab.national/"
+}];
+const { useState, useEffect, useCallback, useMemo, useRef, Component } = React;
+const h = React.createElement, F = React.Fragment;
+const DATA_URL = "https://raw.githubusercontent.com/dswysh61-bit/londondailycheck/data/hub.json";
+const R2J = "https://api.rss2json.com/v1/api.json?rss_url=";
+const COLOR = Object.fromEntries(HUB.SOURCES.map(s => [s.name, s.color]));
+const IG_UNIQUE = IG_ACCOUNTS.filter((a, i, arr) => arr.findIndex(b => b.handle.toLowerCase() === a.handle.toLowerCase()) === i);
+
+// אירועים שנמצאו בסריקה של אתרי הארגונים ב-17.12.2026. מוחלפים אוטומטית כשהסורק פעיל.
+const SEED_DATE = "17.12.2026";
+const SEED = [
+  { id: "https://palestinecampaign.org/events/dont-buy-into-genocide/", title: "Don't Buy Into Genocide! Boycott Israeli Apartheid", date: "2026-12-20", time: "12:00", end: "14:00", location: "Outside Waitrose/John Lewis, 300 Oxford Street, London", org: "PSC", kind: "פעולת מחאה", london: true, lat: 51.5155, lng: -0.1449 },
+  { id: "https://www.foa.org.uk/events/ktnlondon", title: "Know Their Names (London)", date: "2026-12-21", time: "12:00", end: "18:00", location: "127 King St, Hammersmith, London W6 9JG", org: "FOA", kind: "כנס / אירוע", london: true, lat: 51.4927, lng: -0.2290 },
+  { id: "https://palestinecampaign.org/events/boycott-barclays-day-of-action-9/", title: "Boycott Barclays - Day of Action", date: "2027-01-16", time: "", end: "", location: "סניפי Barclays ברחבי בריטניה", org: "PSC", kind: "פעולת מחאה", london: false },
+  { id: "https://www.stopwar.org.uk/events/national-youth-strike-conference/", title: "National Youth Strike Conference", date: "2027-01-23", time: "12:00", end: "", location: "London", org: "Stop the War", kind: "כנס / אירוע", london: true },
+  { id: "https://www.stopwar.org.uk/events/fundraising-dinner/", title: "Fundraising Dinner", date: "2027-01-27", time: "18:30", end: "", location: "London", org: "Stop the War", kind: "כנס / אירוע", london: true },
+  { id: "https://palestinecampaign.org/events/psc-agm-2027/", title: "PSC AGM 2027", date: "2027-01-30", time: "09:30", end: "16:30", location: "", org: "PSC", kind: "כנס / אירוע", london: false },
+  { id: "https://www.foa.org.uk/events/national-march-for-palestine-london-6-feb-2027", title: "National March For Palestine (London)", date: "2027-02-06", time: "12:00", end: "", location: "Central London", org: "FOA", kind: "הפגנה / צעדה", london: true }
+].map(e => ({ ...e, link: e.id }));
+
+// ---------- אחסון בדפדפן ----------
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+function useStore(key, init) {
+  const [v, set] = useState(() => load(key, init));
+  const upd = useCallback(f => set(p => { const n = typeof f === "function" ? f(p) : f; save(key, n); return n; }), [key]);
+  return [v, upd];
+}
+const BACKUP_KEYS = ["hub_props_v1", "hub_prop_groups_v1", "hub_events_v1", "hub_kw_v1", "hub_ig_v1"];
+const safe = u => /^https?:\/\//i.test(u || "") ? u : undefined;
+const A = (href, txt, cls) => safe(href) ? h("a", { className: cls || "lnk", href, target: "_blank", rel: "noopener noreferrer" }, txt) : null;
+
+// ---------- זמן ----------
+const today = () => HUB.ymd(new Date());
+const dObj = s => new Date(s + "T12:00:00");
+const addD = (s, n) => { const d = dObj(s); d.setDate(d.getDate() + n); return HUB.ymd(d); };
+const fmtD = (s, o) => dObj(s).toLocaleDateString("he-IL", o || { weekday: "long", day: "numeric", month: "long" });
+const fmtTs = t => new Date(t).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+function timeAgo(d) {
+  const m = (Date.now() - new Date(d)) / 6e4;
+  if (isNaN(m)) return "";
+  if (m < 60) return "לפני פחות משעה";
+  const hr = Math.floor(m / 60);
+  if (hr < 24) return hr === 1 ? "לפני שעה" : `לפני ${hr} שעות`;
+  const dd = Math.floor(hr / 24);
+  return dd === 1 ? "אתמול" : `לפני ${dd} ימים`;
+}
+function inDays(s) { const n = Math.round((dObj(s) - dObj(today())) / 864e5); return n === 0 ? "היום" : n === 1 ? "מחר" : n === 2 ? "מחרתיים" : `בעוד ${n} ימים`; }
+
+// ---------- שליפת נתונים ----------
+async function getJ(url, ms = 14000) { const r = await fetch(url, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+async function rss(url) {
+  const d = await getJ(R2J + encodeURIComponent(url));
+  if (d.status !== "ok") throw new Error(d.message || "שגיאת RSS");
+  return (d.items || []).map(i => ({ title: HUB.strip(i.title), desc: HUB.strip(i.description).slice(0, 240), link: i.link, date: i.pubDate ? new Date(i.pubDate.replace(" ", "T") + "Z").toISOString() : new Date().toISOString() }));
+}
+async function liveData() {
+  const sources = [], seen = new Set(), news = [];
+  const res = await Promise.all(HUB.SOURCES.map(async s => { try { const v = await rss(s.url); sources.push({ name: s.name, ok: true, count: v.length }); return v.map(i => ({ ...i, source: s.name })); } catch (e) { sources.push({ name: s.name, ok: false, error: e.message }); return []; } }));
+  res.flat().forEach(i => { const k = i.title.toLowerCase().replace(/\s+-\s+[^-]+$/, ""); if (!seen.has(k)) { seen.add(k); news.push(i); } });
+  let police = [], threat = null;
+  try { police = (await rss(HUB.POLICE_SCAN)).filter(i => HUB.policeRelevant(i.title) && /police|\bmet\b/i.test(i.title)); } catch {}
+  try { const t = await rss(HUB.THREAT_URL); const level = HUB.threatOf(t[0].title + " " + t[0].desc); if (level) threat = { level, checked: new Date().toISOString() }; } catch {}
+  return { ts: new Date().toISOString(), live: true, news, police, threat, sources, events: null };
+}
+async function loadHub(force) {
+  const c = load("hub_cache_v3", null);
+  if (!force && c && Date.now() - new Date(c.got) < 5 * 6e4) return c;
+  let auto = null;
+  try { auto = await getJ(DATA_URL + "?t=" + Math.floor(Date.now() / 3e5), 9000); } catch {}
+  let out = auto;
+  if (!auto || Date.now() - new Date(auto.ts) > 3 * 36e5) {
+    const l = await liveData();
+    if (l.news.length) out = { ...l, events: auto && auto.events, threat: l.threat || (auto && auto.threat) };
+  }
+  if (!out) { if (c) return { ...c, stale: true }; throw new Error("אף מקור לא הגיב"); }
+  out = { ...out, got: new Date().toISOString() };
+  save("hub_cache_v3", out);
+  return out;
+}
+
+// ---------- תרגום ----------
+let trBlocked = false;
+async function translateOne(t) {
+  const c = load("hub_tr_v1", {});
+  if (c[t]) return c[t];
+  if (trBlocked) return null;
+  const j = await getJ("https://api.mymemory.translated.net/get?langpair=en|he&q=" + encodeURIComponent(t.slice(0, 480)));
+  const v = (j.responseData && j.responseData.translatedText) || "";
+  if (+j.responseStatus !== 200 || /MYMEMORY/i.test(v)) { trBlocked = true; return null; }
+  if (!/[\u0590-\u05ff]/.test(v)) return null;
+  const n = Object.entries({ ...load("hub_tr_v1", {}), [t]: v }).slice(-400);
+  save("hub_tr_v1", Object.fromEntries(n));
+  return v;
+}
+
+// ---------- מזג אוויר ותחבורה ----------
+const WX = c => c === 0 ? "בהיר" : c <= 2 ? "מעונן חלקית" : c === 3 ? "מעונן" : c <= 48 ? "ערפל" : c <= 57 ? "טפטוף" : c <= 67 ? "גשם" : c <= 77 ? "שלג" : c <= 82 ? "ממטרים" : c <= 86 ? "ממטרי שלג" : "סופת רעמים";
+async function loadWx() {
+  const c = load("hub_wx_v1", null);
+  if (c && Date.now() - c.at < 36e5) return c.d;
+  const j = await getJ("https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=Europe%2FLondon&forecast_days=8");
+  const d = {};
+  j.hourly.time.forEach((t, i) => { d[t.slice(0, 13)] = { t: Math.round(j.hourly.temperature_2m[i]), r: j.hourly.precipitation_probability[i], c: j.hourly.weather_code[i], w: Math.round(j.hourly.wind_speed_10m[i]) }; });
+  save("hub_wx_v1", { at: Date.now(), d });
+  return d;
+}
+const wxAt = (wx, date, time) => wx && wx[date + "T" + (time || "12:00").slice(0, 2)];
+const wxTxt = w => `${w.t}°, ${WX(w.c)}, ${w.r}% גשם, רוח ${w.w} קמ"ש`;
+const TFL = { "Good Service": "תקין", "Minor Delays": "עיכובים קלים", "Severe Delays": "עיכובים חמורים", "Part Suspended": "מושבת חלקית", "Suspended": "מושבת", "Part Closure": "סגור חלקית", "Planned Closure": "סגירה מתוכננת", "Service Closed": "סגור", "Reduced Service": "שירות מצומצם", "Special Service": "שירות מיוחד", "No Service": "אין שירות" };
+async function loadTfl() {
+  const j = await getJ("https://api.tfl.gov.uk/Line/Mode/tube,dlr,overground,elizabeth-line/Status");
+  return j.map(l => { const s = l.lineStatuses.slice().sort((a, b) => a.statusSeverity - b.statusSeverity)[0]; return { name: l.name, bad: !l.lineStatuses.every(x => x.statusSeverity === 10), txt: TFL[s.statusSeverityDescription] || s.statusSeverityDescription, reason: s.reason || "" }; });
+}
+const THREAT = { LOW: ["נמוכה", "תקיפה מאוד לא סבירה"], MODERATE: ["מתונה", "תקיפה אפשרית אך לא סבירה"], SUBSTANTIAL: ["משמעותית", "תקיפה סבירה"], SEVERE: ["חמורה", "תקיפה סבירה מאוד"], CRITICAL: ["קריטית", "תקיפה סבירה מאוד בזמן הקרוב"] };
+
+// ---------- טעינת ספריות לפי צורך ----------
+const libs = {};
+function lib(src, css) {
+  if (css && !document.querySelector(`link[href="${css}"]`)) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = css; document.head.appendChild(l); }
+  return libs[src] || (libs[src] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete libs[src]; no(new Error("הספרייה לא נטענה")); }; document.head.appendChild(s); }));
+}
+const CDN = "https://cdn.jsdelivr.net/npm/";
+async function ocr(file, onP) {
+  await lib(CDN + "tesseract.js@5.1.1/dist/tesseract.min.js");
+  const w = await Tesseract.createWorker("eng", 1, { logger: m => m.status === "recognizing text" && onP(Math.round(m.progress * 100)) });
+  try { return (await w.recognize(file)).data.text; } finally { w.terminate(); }
+}
+async function geocode(q) {
+  const pc = q.match(HUB.POST);
+  if (pc) try { const j = await getJ("https://api.postcodes.io/postcodes/" + encodeURIComponent(pc[0])); return { lat: j.result.latitude, lng: j.result.longitude }; } catch {}
+  const p = HUB.findPlace(q);
+  if (p) return { lat: p.lat, lng: p.lng };
+  if (/^(central )?london$/i.test(q.trim())) return null;
+  try { const j = await getJ("https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=-0.55,51.72,0.3,51.25&bounded=1&q=" + encodeURIComponent(q)); if (j[0]) return { lat: +j[0].lat, lng: +j[0].lon }; } catch {}
+  return null;
+}
+
+class ErrorBoundary extends Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(e) { return { err: e.message }; }
+  render() {
+    return this.state.err ? h("div", { className: "err-box" }, "שגיאה לא צפויה: ", this.state.err, h("div", null, h("button", { className: "btn2", onClick: () => this.setState({ err: null }) }, "נסה שוב"))) : this.props.children;
+  }
+}
+const Head = (t, s) => h("div", { className: "sec-h" }, h("h2", { className: "sec-title" }, t), s != null && h("div", { className: "sec-count" }, s));
+const Pills = (opts, v, set) => opts.map(([k, l]) => h("button", { key: k, className: "pill" + (v === k ? " on" : ""), "aria-pressed": v === k, onClick: () => set(k) }, l));
+const Skeleton = () => h("div", { className: "skel-list" }, [1, .8, .6].map((o, i) => h("div", { key: i, className: "skel-row", style: { opacity: o } }, h("div", { className: "skel", style: { width: "85%", height: 20, marginBottom: 10 } }), h("div", { className: "skel", style: { width: "60%", height: 14 } }))));
+const LV = { 3: "גבוהה", 2: "בינונית", 1: "נמוכה" };
+
+// ---------- חדשות ----------
+function NewsItem({ c, tr, onTr }) {
+  const [open, setOpen] = useState(false);
+  const m = c.items[0], he = m.he || tr[m.title], rest = c.items.slice(1);
+  return h("div", { className: "news-item" },
+    h("div", { className: "news-meta" },
+      h("span", { className: "lv lv" + c.level }, "חשיבות " + LV[c.level]),
+      h("span", { className: "src-badge", style: { background: (COLOR[m.source] || "#888") + "22", color: COLOR[m.source] || "#bbb" } }, m.source),
+      m.area === "london" && h("span", { className: "tagx" }, "לונדון"),
+      h("span", { className: "time" }, timeAgo(m.date))),
+    h("a", { href: safe(m.link), target: "_blank", rel: "noopener noreferrer" },
+      h("div", { className: "news-title", dir: he ? "rtl" : "ltr", style: he ? null : { textAlign: "right" } }, he || m.title),
+      he && h("div", { className: "orig" }, m.title)),
+    h("div", { className: "row", style: { gap: 16 } },
+      !he && h("button", { className: "lnk", onClick: () => onTr(m) }, "תרגם"),
+      rest.length > 0 && h("button", { className: "lnk", "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "הסתר" : rest.length === 1 ? "עוד דיווח אחד על האירוע" : `עוד ${rest.length} דיווחים על האירוע`)),
+    open && h("div", { className: "more" }, rest.map(r => h("a", { key: r.link, href: safe(r.link), target: "_blank", rel: "noopener noreferrer", dir: "auto" }, r.source + " · " + (r.he || tr[r.title] || r.title)))));
+}
+function News({ hub, err, loading, refresh, clusters, tr, onTr }) {
+  const [q, setQ] = useState(""), [days, setDays] = useState("7"), [area, setArea] = useState("all"), [src, setSrc] = useState("all"), [lv, setLv] = useState("all"), [n, setN] = useState(30);
+  const list = useMemo(() => {
+    const t = HUB.clean(q).trim(), since = Date.now() - +days * 864e5;
+    return clusters.filter(c => (lv === "all" || c.level >= +lv) && c.items.some(i => +new Date(i.date) >= since && (area === "all" || i.area === area || (area === "uk" && i.area === "london")) && (src === "all" || i.source === src) && (!t || HUB.clean(i.title + " " + i.desc + " " + (i.he || tr[i.title] || "")).includes(t))));
+  }, [clusters, q, days, area, src, lv, tr]);
+  const sel = (v, set, label, o) => h("select", { value: v, "aria-label": label, onChange: e => { set(e.target.value); setN(30); } }, o.map(([k, l]) => h("option", { key: k, value: k }, l)));
+  return h(F, null, Head("חדשות", `${list.length} נושאים`),
+    h("div", { className: "toolbar" }, h("div", { className: "toolbar-r" },
+      h("button", { className: "refresh", disabled: loading, onClick: refresh }, loading ? "טוען..." : "↻ רענן"),
+      hub && h("span", { className: "status " + (hub.stale ? "status-warn" : "status-ok") }, (hub.stale ? "לא מעודכן, נכון ל-" : hub.live ? "נטען ישירות " : "סריקה אוטומטית ") + fmtTs(hub.ts)))),
+    h("div", { className: "fbar" },
+      h("input", { type: "search", value: q, placeholder: "חיפוש בכתבות (עברית או אנגלית)", "aria-label": "חיפוש", onChange: e => setQ(e.target.value) }),
+      sel(days, setDays, "טווח תאריכים", [["1", "יממה"], ["3", "3 ימים"], ["7", "שבוע"], ["14", "שבועיים"]]),
+      sel(area, setArea, "אזור", [["all", "כל האזורים"], ["london", "לונדון"], ["uk", "בריטניה"], ["world", "עולם"]]),
+      sel(src, setSrc, "מקור", [["all", "כל המקורות"], ...[...new Set(HUB.SOURCES.map(s => s.name))].map(s => [s, s])])),
+    h("div", { className: "filters" }, Pills([["all", "הכל"], ["3", "חשיבות גבוהה"], ["2", "בינונית ומעלה"]], lv, setLv)),
+    err && h("div", { className: "err-box" }, "החדשות לא נטענו: ", err, ". בדוק חיבור ולחץ רענן."),
+    loading && !hub && h(Skeleton),
+    list.length > 0 && h("div", { className: "news-list" }, list.slice(0, n).map(c => h(NewsItem, { key: c.items[0].link, c, tr, onTr }))),
+    list.length > n && h("button", { className: "btn2", style: { marginTop: 12 }, onClick: () => setN(n + 30) }, "הצג עוד"),
+    hub && !list.length && h("div", { className: "empty" }, h("strong", null, "אין כתבות שמתאימות לסינון"), "הרחב את טווח התאריכים או נקה את החיפוש."));
+}
+
+// ---------- אירועים ----------
+const BLANK = { title: "", date: "", time: "", end: "", location: "", org: "", expected: "", route: "", link: "", notes: "", kind: "הפגנה / צעדה" };
+function EventForm({ init, onSave, onClose }) {
+  const [e, setE] = useState({ ...BLANK, date: today(), ...init });
+  const [txt, setTxt] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [img, setImg] = useState(null);
+  useEffect(() => { const k = ev => ev.key === "Escape" && onClose(); addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
+  useEffect(() => () => img && URL.revokeObjectURL(img), [img]);
+  const set = k => ev => setE({ ...e, [k]: ev.target.value });
+  const fld = (k, l, p = {}) => h("label", { className: "fld" }, h("span", null, l), h(p.area ? "textarea" : "input", { value: e[k], onChange: set(k), type: p.type || "text", placeholder: p.ph, required: p.req, dir: p.dir || "auto", rows: p.area ? 2 : undefined }));
+  function extract(t) {
+    const url = (t.match(/https?:\/\/\S+/) || [])[0];
+    const x = HUB.extractEvent(t.replace(/https?:\/\/\S+/g, " "));
+    const found = { title: x.title, date: x.date, time: x.time, end: x.end, location: x.location, route: x.route, link: url };
+    setE(p => { const n = { ...p, kind: x.kind }; Object.keys(found).forEach(k => { if (found[k]) n[k] = found[k]; }); if (!x.date) n.date = ""; return n; });
+    const miss = [!x.date && "תאריך", !x.time && "שעה", !x.location && "מיקום"].filter(Boolean);
+    setMsg(url && t.replace(url, "").trim().length < 12 ? "הקישור נשמר. אינסטגרם לא מאפשר לקרוא את הפוסט מהקישור, אז הדבק גם את הטקסט שלו או העלה צילום מסך."
+      : (miss.length ? "לא נמצאו: " + miss.join(", ") + ". השלם ידנית." : "הפרטים חולצו. בדוק אותם מול הפוסט לפני שמירה.") + (x.guessedYear ? " השנה לא צוינה ולכן הושלמה אוטומטית." : ""));
+  }
+  async function onImg(ev) {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    setImg(URL.createObjectURL(f)); setBusy(true); setMsg("קורא את התמונה... (בפעם הראשונה זה לוקח קצת יותר)");
+    try { const t = await ocr(f, p => setMsg(`קורא את התמונה... ${p}%`)); setTxt(t.trim()); if (t.trim()) extract(t); else setMsg("לא זוהה טקסט בתמונה. מלא ידנית."); }
+    catch { setMsg("קריאת התמונה נכשלה. מלא ידנית או הדבק את הטקסט."); }
+    setBusy(false);
+  }
+  async function submit(ev) {
+    ev.preventDefault(); setBusy(true);
+    const g = e.location && (e.location !== (init && init.location) || e.lat == null) ? await geocode(e.location) : e.lat != null && e.location ? { lat: e.lat, lng: e.lng } : null;
+    const path = [];
+    for (const p of (e.route || "").split(/\s*(?:>|←|→)\s*/).filter(Boolean)) { const x = await geocode(p); if (x) path.push([x.lat, x.lng]); }
+    onSave({ ...e, lat: g ? g.lat : null, lng: g ? g.lng : null, path: path.length > 1 ? path : null, london: e.id && !e.manual ? e.london : true });
+  }
+  return h("div", { className: "modal", onMouseDown: ev => ev.target === ev.currentTarget && onClose() },
+    h("form", { className: "box", role: "dialog", "aria-modal": true, "aria-label": "פרטי אירוע", onSubmit: submit },
+      h("div", { className: "sec-h", style: { marginBottom: 14 } }, h("h2", { className: "sec-title" }, init && init.id ? "עריכת אירוע" : "אירוע חדש"), h("button", { type: "button", className: "lnk", onClick: onClose }, "סגור ✕")),
+      !(init && init.id) && h("div", { className: "ig-notice" },
+        h("strong", null, "מפוסט באינסטגרם"), h("div", { style: { marginBottom: 8 } }, "הדבק קישור וטקסט של פוסט, או העלה צילום מסך, והפרטים ימולאו לבד."),
+        h("textarea", { rows: 3, dir: "auto", value: txt, "aria-label": "טקסט הפוסט", placeholder: "קישור + טקסט הפוסט", onChange: ev => setTxt(ev.target.value) }),
+        h("div", { className: "row", style: { marginTop: 8 } },
+          h("button", { type: "button", className: "btn2", disabled: busy || !txt.trim(), onClick: () => extract(txt) }, "חלץ פרטים"),
+          h("label", { className: "btn2", style: { cursor: "pointer" } }, "צילום מסך", h("input", { type: "file", accept: "image/*", disabled: busy, onChange: onImg, style: { position: "absolute", width: 1, height: 1, opacity: 0, padding: 0 } }))),
+        msg && h("div", { role: "status", style: { marginTop: 8, color: "#e0c069" } }, msg),
+        img && h("img", { src: img, alt: "צילום המסך שהועלה", style: { maxWidth: "100%", maxHeight: 220, marginTop: 8, borderRadius: 4 } })),
+      fld("title", "שם האירוע *", { req: true }),
+      h("div", { className: "g3" }, fld("date", "תאריך *", { type: "date", req: true }), fld("time", "התחלה", { type: "time" }), fld("end", "סיום", { type: "time" })),
+      fld("location", "מיקום", { ph: "למשל Parliament Square או מיקוד" }),
+      fld("route", "מסלול צעדה", { ph: "Embankment > Trafalgar Square > Whitehall", dir: "ltr" }),
+      h("div", { className: "g2" }, fld("org", "מארגן"), fld("expected", "צפי משתתפים")),
+      h("label", { className: "fld" }, h("span", null, "סוג"), h("select", { value: e.kind, onChange: set("kind") }, ["הפגנה / צעדה", "ויג'יל", "פעולת מחאה", "כנס / אירוע", "מקוון"].map(k => h("option", { key: k }, k)))),
+      fld("link", "קישור", { type: "url", dir: "ltr" }), fld("notes", "הערות", { area: true }),
+      h("div", { className: "row" }, h("button", { className: "refresh", disabled: busy }, busy ? "רגע..." : "שמור"), h("button", { type: "button", className: "btn2", onClick: onClose }, "ביטול"))));
+}
+function EventCard({ e, wx, act }) {
+  const w = e.date <= addD(today(), 7) && wxAt(wx, e.date, e.time);
+  return h("div", { className: "ev" },
+    h("div", { className: "ev-d" }, h("b", null, +e.date.slice(8)), h("span", null, fmtD(e.date, { month: "short" })), h("br"), h("span", null, fmtD(e.date, { weekday: "short" }))),
+    h("div", { className: "ev-b" },
+      h("div", { className: "row" }, h("span", { className: "tagx " + (e.verified ? "ok" : "un") }, e.verified ? "✓ אומת" : "לא מאומת"), h("span", { className: "tagx" }, e.kind), h("span", { className: "tagx" }, inDays(e.date))),
+      h("div", { className: "ev-n", dir: "auto", style: { textAlign: "right" } }, e.title),
+      h("div", { className: "ev-i" }, e.time ? h("bdi", null, e.time + (e.end ? "–" + e.end : "")) : "שעה לא צוינה", e.org ? h(F, null, " · ", h("bdi", null, e.org)) : null),
+      h("div", { className: "ev-i", dir: e.location ? "auto" : "rtl", style: { textAlign: "right" } }, e.location || "מיקום לא צוין"),
+      e.expected && h("div", { className: "ev-i" }, "צפי: ", e.expected), e.route && h("div", { className: "ev-i" }, "מסלול: ", h("bdi", null, e.route)), e.notes && h("div", { className: "ev-i" }, "הערות: ", e.notes),
+      w && h("div", { className: "ev-i" }, "מזג אוויר: ", wxTxt(w)),
+      act && h("div", { className: "ev-a" }, h("button", { className: "lnk", onClick: () => act.verify(e) }, e.verified ? "בטל אימות" : "סמן כמאומת"), h("button", { className: "lnk", onClick: () => act.edit(e) }, "ערוך"), A(e.link, "מקור"), h("button", { className: "lnk danger", onClick: () => act.remove(e) }, e.manual ? "מחק" : "הסתר"))));
+}
+function MapView({ events }) {
+  const ref = useRef(null), [err, setErr] = useState(null);
+  const pts = events.filter(e => e.lat != null || e.path);
+  useEffect(() => {
+    let map, dead = false;
+    lib(CDN + "leaflet@1.9.4/dist/leaflet.js", CDN + "leaflet@1.9.4/dist/leaflet.css").then(() => {
+      if (dead || !ref.current) return;
+      map = L.map(ref.current, { scrollWheelZoom: false }).setView([51.508, -0.135], 12);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+      const b = [];
+      pts.forEach(e => {
+        const el = document.createElement("div"), t = document.createElement("b"); t.textContent = e.title; el.append(t, document.createElement("br"), `${fmtD(e.date)} ${e.time || ""}`, document.createElement("br"), e.location || "");
+        if (safe(e.link)) { const a = document.createElement("a"); a.href = e.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "מקור"; el.append(document.createElement("br"), a); }
+        const col = e.kind === "הפגנה / צעדה" ? "#d63a2a" : "#b08a1e";
+        if (e.path) { L.polyline(e.path, { color: col, weight: 5, opacity: .85 }).addTo(map).bindPopup(el); b.push(...e.path); }
+        const p = e.lat != null ? [e.lat, e.lng] : e.path[0];
+        L.circleMarker(p, { radius: 10, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1 }).addTo(map).bindPopup(el); b.push(p);
+      });
+      if (b.length) map.fitBounds(b, { padding: [40, 40], maxZoom: 14 });
+    }).catch(e => !dead && setErr(e.message));
+    return () => { dead = true; map && map.remove(); };
+  }, [JSON.stringify(pts.map(e => [e.id, e.lat, e.path, e.date]))]);
+  const no = events.filter(e => e.lat == null && !e.path);
+  return h(F, null, err ? h("div", { className: "err-box" }, "המפה לא נטענה: ", err) : h("div", { className: "map", ref, role: "region", "aria-label": "מפת אירועים" }),
+    h("div", { className: "time", style: { margin: "8px 0 16px" } }, "אדום: הפגנה או צעדה. זהב: שאר האירועים. המיקומים מקורבים, ומסלול מצויר כקווים ישרים בין הנקודות."),
+    no.length > 0 && h(F, null, h("div", { className: "sub" }, "ללא מיקום מדויק"), no.map(e => h("div", { key: e.id, className: "ev-i" }, fmtD(e.date, { day: "numeric", month: "numeric" }), " · ", h("bdi", null, e.title), " · ", h("bdi", null, e.location || "לא צוין")))));
+}
+function Calendar({ events, wx, act }) {
+  const [m, setM] = useState(today().slice(0, 7)), [sel, setSel] = useState(null);
+  const first = dObj(m + "-01"), start = addD(m + "-01", -first.getDay());
+  const len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), weeks = Math.ceil((first.getDay() + len) / 7);
+  const go = n => { const d = new Date(first); d.setMonth(d.getMonth() + n); setM(HUB.ymd(d).slice(0, 7)); setSel(null); };
+  const on = d => events.filter(e => e.date === d);
+  return h(F, null,
+    h("div", { className: "toolbar" }, h("button", { className: "btn2", onClick: () => go(-1) }, "חודש קודם"), h("b", null, fmtD(m + "-01", { month: "long", year: "numeric" })), h("button", { className: "btn2", onClick: () => go(1) }, "חודש הבא")),
+    h("div", { className: "cal" }, ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"].map(d => h("div", { key: d, className: "cal-h" }, d)),
+      Array.from({ length: weeks * 7 }, (_, i) => { const d = addD(start, i), l = on(d); return h("button", { key: d, className: "cal-c" + (d === today() ? " today" : "") + (l.length ? " has" : "") + (d === sel ? " sel" : ""), style: d.slice(0, 7) !== m ? { opacity: .4 } : null, "aria-label": `${fmtD(d)}, ${l.length} אירועים`, onClick: () => setSel(d) }, h("b", null, +d.slice(8)), l.length > 0 && h("span", { className: "cal-dot" }, l.length), l.slice(0, 2).map(e => h("span", { key: e.id, className: "cal-e", dir: "auto" }, e.title))); })),
+    sel && h(F, null, h("div", { className: "sub" }, fmtD(sel)), on(sel).length ? on(sel).map(e => h(EventCard, { key: e.id, e, wx, act })) : h("div", { className: "empty" }, "אין אירועים ביום הזה.")));
+}
+function Week({ events, wx, act }) {
+  const [o, setO] = useState(0), s = addD(today(), o * 7 - dObj(today()).getDay());
+  return h(F, null,
+    h("div", { className: "toolbar" }, h("button", { className: "btn2", onClick: () => setO(o - 1) }, "שבוע קודם"), h("b", null, `${fmtD(s, { day: "numeric", month: "numeric" })} עד ${fmtD(addD(s, 6), { day: "numeric", month: "numeric" })}`), h("button", { className: "btn2", onClick: () => setO(o + 1) }, "שבוע הבא")),
+    Array.from({ length: 7 }, (_, i) => { const d = addD(s, i), l = events.filter(e => e.date === d); return h("div", { key: d, className: "wk" }, h("div", { className: "wk-h" + (d === today() ? " t" : "") }, fmtD(d), d === today() && " · היום"), l.length ? l.map(e => h(EventCard, { key: e.id, e, wx, act })) : h("div", { className: "time" }, "אין אירועים")); }));
+}
+function Police({ list, n }) {
+  return list && list.length ? h("div", { className: "news-list" }, list.slice(0, n).map(p => h("a", { key: p.link, className: "news-item", href: safe(p.link), target: "_blank", rel: "noopener noreferrer" }, h("div", { className: "news-meta" }, h("span", { className: "tagx " + (p.official ? "ok" : "") }, p.official ? "הודעה רשמית" : "דיווח בתקשורת"), h("span", { className: "time" }, timeAgo(p.date))), h("div", { dir: "ltr", style: { textAlign: "right", fontWeight: 600, lineHeight: 1.45 } }, p.title))))
+    : h("div", { className: "empty" }, "לא נמצאו הודעות משטרה על הפגנות בשלושת השבועות האחרונים. ", A("https://news.met.police.uk/news", "לאתר ההודעות של המשטרה"));
+}
+function Events({ events, all, wx, act, hub, ev, setEv }) {
+  const [view, setView] = useState("list"), [ldn, setLdn] = useState(true);
+  const base = events.filter(e => !ldn || e.london), up = base.filter(e => e.date >= today());
+  const hidden = Object.values(ev.ov).filter(o => o.hidden).length;
+  const p = { events: base, wx, act };
+  return h(F, null, Head("אירועים", `${up.length} קרובים`),
+    h("div", { className: "toolbar" }, h("button", { className: "refresh", onClick: () => act.edit(null) }, "+ הוסף אירוע / פוסט"), h("div", { className: "row" }, Pills([[true, "לונדון"], [false, "כל בריטניה"]], ldn, setLdn))),
+    h("div", { className: "filters" }, Pills([["list", "רשימה"], ["week", "שבוע"], ["month", "חודש"], ["map", "מפה"]], view, setView)),
+    view === "list" && (up.length ? up.map(e => h(EventCard, { key: e.id, e, wx, act })) : h("div", { className: "empty" }, h("strong", null, "אין אירועים קרובים"), "הוסף אירוע ידנית או בדוק את אתרי הארגונים למטה.")),
+    view === "week" && h(Week, p), view === "month" && h(Calendar, p), view === "map" && h(MapView, { events: up }),
+    hidden > 0 && h("button", { className: "lnk", onClick: () => setEv(p => ({ ...p, ov: Object.fromEntries(Object.entries(p.ov).map(([k, v]) => [k, { ...v, hidden: false }])) })) }, `החזר ${hidden} אירועים מוסתרים`),
+    h("p", { className: "time", style: { marginTop: 12 } }, hub && hub.events ? `אתרי הארגונים נסרקו ${fmtTs(hub.ts)}.` : `אירועי הארגונים נכונים לסריקה מ-${SEED_DATE}.`, " זמנים ומיקומים עשויים להשתנות, לכן כל אירוע מסומן \"לא מאומת\" עד שתאשר."),
+    h("div", { className: "row", style: { gap: 16 } }, A("https://palestinecampaign.org/events/", "אתר PSC"), A("https://www.stopwar.org.uk/events/", "אתר Stop the War"), A("https://www.foa.org.uk/events", "אתר FOA")),
+    h("div", { className: "sub" }, "הודעות משטרה והגבלות"), h(Police, { list: hub && hub.police, n: 10 }));
+}
+
+// ---------- אינסטגרם ----------
+function Insta({ act }) {
+  const [st, setSt] = useStore("hub_ig_v1", {});
+  const T = [["", "סוג לא נבדק"], ["business", "Business"], ["creator", "Creator"], ["pro", "מקצועי (לא ברור איזה)"], ["personal", "רגיל"]];
+  const n = IG_UNIQUE.filter(a => st[a.handle]).length;
+  return h(F, null, Head("חשבונות אינסטגרם", `${n}/${IG_UNIQUE.length} סווגו`),
+    h("div", { className: "toolbar" }, h("button", { className: "refresh", onClick: () => act.edit(null) }, "+ הפוך פוסט לאירוע")),
+    h("div", { className: "ig-notice" }, h("strong", null, "איך בודקים סוג חשבון: "), "פתח את הפרופיל. שורת קטגוריה אפורה מתחת לשם (למשל Nonprofit organization) או כפתור Contact / Email מעידים על חשבון מקצועי. היעדר הסימנים לא מוכיח שהחשבון רגיל, כי אפשר להסתיר אותם."),
+    h("div", { className: "ig-grid" }, IG_UNIQUE.map(a => h("div", { key: a.handle, className: "ig-card" },
+      h("div", { className: "ig-row" }, h("div", { className: "ig-av" }, a.handle[0].toUpperCase()), h("div", { style: { minWidth: 0 } }, h("div", { className: "ig-handle" }, "@" + a.handle), h("span", { className: "ig-tag-label" }, a.tag))),
+      h("div", { className: "ig-desc" }, a.desc),
+      h("select", { value: st[a.handle] || "", "aria-label": "סוג החשבון " + a.handle, onChange: e => setSt(p => ({ ...p, [a.handle]: e.target.value })) }, T.map(([k, l]) => h("option", { key: k, value: k }, l))),
+      A(a.url, "פתח באינסטגרם", "ig-open")))));
+}
+
+// ---------- נכסים ----------
+function Props() {
+  const [groups, setGroups] = useStore("hub_prop_groups_v1", []), [st, setSt] = useStore("hub_props_v1", {});
+  const [txt, setTxt] = useState(""), [open, setOpen] = useState({}), [msg, setMsg] = useState("");
+  const T = new Date().toLocaleDateString("he-IL");
+  const inG = new Set(groups.flatMap(g => g.items)), orphan = Object.keys(st).filter(id => !inG.has(id));
+  const all = orphan.length ? [...groups, { name: "ללא קבוצה", items: orphan }] : groups, ids = all.flatMap(g => g.items);
+  const upd = (id, patch, ev) => setSt(p => { const o = p[id] || {}; return { ...p, [id]: { ...o, ...patch, log: ev ? [{ t: Date.now(), e: ev }, ...(o.log || [])].slice(0, 100) : o.log || [] } }; });
+  const noteDone = (id, v) => { const o = st[id] || {}; if (v.trim() && v !== (o.noteLogged || "")) upd(id, { noteLogged: v }, "הערה: " + v.trim().slice(0, 120)); };
+  function add() {
+    const next = groups.map(g => ({ ...g, items: [...g.items] })); let n = 0;
+    txt.split(/\n+/).forEach(line => {
+      const m = line.match(/^\s*([^:\d][^:]*?)\s*:(?!\/\/)\s*(.+)$/), name = m && !/^https?$/i.test(m[1]) ? m[1].trim() : "כללי", rest = m && name !== "כללי" ? m[2] : line;
+      (rest.match(/\d{5,}/g) || []).forEach(id => { next.forEach(g => { g.items = g.items.filter(x => x !== id); }); let g = next.find(g => g.name === name); if (!g) next.push(g = { name, items: [] }); g.items.push(id); n++; });
+    });
+    if (n) { setGroups(next.filter(g => g.items.length)); setTxt(""); }
+    setMsg(n ? `נוספו או עודכנו ${n} נכסים.` : "לא נמצא מספר מודעה בטקסט.");
+  }
+  function del(id) { if (!confirm(`להסיר את נכס ${id} ואת ההיסטוריה שלו?`)) return; setGroups(g => g.map(x => ({ ...x, items: x.items.filter(i => i !== id) })).filter(x => x.items.length)); setSt(p => { const n = { ...p }; delete n[id]; return n; }); }
+  return h(F, null, Head("מעקב נכסים", `${ids.filter(i => st[i] && st[i].checked === T).length}/${ids.length} נבדקו היום`),
+    h("div", { className: "ig-notice" }, h("strong", null, "פרטי: "), "רשימת הנכסים, ההערות וההיסטוריה נשמרות רק בדפדפן הזה ולא בקוד של האתר. כדי להעביר למכשיר אחר, השתמש בגיבוי שבהגדרות."),
+    all.map(g => h("div", { key: g.name, style: { marginBottom: 28 } }, h("div", { className: "prop-group" }, g.name, h("span", { className: "sec-count", style: { marginRight: 10 } }, g.items.length, " נכסים")),
+      h("div", { className: "prop-list" }, g.items.map(id => {
+        const it = st[id] || {}, done = it.checked === T, log = it.log || [];
+        return h("div", { key: id, className: "prop-card" + (done ? " done" : "") },
+          h("div", { className: "prop-top" }, h("div", { style: { minWidth: 0 } }, h("div", { className: "ig-handle" }, "#" + id), h("div", { className: "time" }, it.checked ? "נבדק לאחרונה: " + it.checked : "טרם נבדק")), A("https://www.airbnb.co.uk/rooms/" + id, "פתח ב-Airbnb", "ig-open")),
+          h("div", { className: "prop-actions" }, h("button", { className: "pill" + (done ? " on" : ""), onClick: () => upd(id, { checked: done ? null : T }, done ? "סימון הבדיקה בוטל" : "נבדק") }, done ? "✓ נבדק היום" : "סמן נבדק"),
+            ["פנוי", "תפוס", "חשוד"].map(s => h("button", { key: s, className: "pill" + (it.status === s ? " on" : ""), "aria-pressed": it.status === s, onClick: () => upd(id, { status: it.status === s ? null : s }, it.status === s ? "הסטטוס נוקה" : "סטטוס: " + s) }, s))),
+          h("textarea", { className: "prop-note", style: { fontSize: 16 }, "aria-label": "הערות לנכס " + id, placeholder: "הערות (תאריכי הזמנה, שינויים במודעה...)", value: it.note || "", onChange: e => upd(id, { note: e.target.value }), onBlur: e => noteDone(id, e.target.value) }),
+          h("div", { className: "row", style: { justifyContent: "space-between" } }, h("button", { className: "lnk", "aria-expanded": !!open[id], onClick: () => setOpen({ ...open, [id]: !open[id] }) }, (open[id] ? "הסתר היסטוריה" : "היסטוריה") + ` (${log.length})`), h("button", { className: "lnk danger", onClick: () => del(id) }, "הסר")),
+          open[id] && h("div", { className: "hist" }, log.length ? log.map((l, i) => h("div", { key: i }, fmtTs(l.t), " · ", l.e)) : "עדיין אין שינויים מתועדים."));
+      })))),
+    !ids.length && h("div", { className: "empty", style: { marginBottom: 20 } }, h("strong", null, "אין נכסים בדפדפן הזה"), "הדבק למטה את הרשימה כדי להתחיל."),
+    h("label", { className: "fld" }, h("span", null, "הוספת נכסים: שם קבוצה, נקודתיים, ואז מספרי מודעות או קישורים. שורה לכל קבוצה."), h("textarea", { rows: 3, value: txt, onChange: e => setTxt(e.target.value), placeholder: "שם הקבוצה: 12345678, 87654321" })),
+    h("button", { className: "btn2", onClick: add, disabled: !txt.trim() }, "הוסף"), msg && h("span", { role: "status", className: "time", style: { marginRight: 12 } }, msg));
+}
+
+// ---------- הגדרות ----------
+function Settings({ kw, setKw, hub }) {
+  const [inp, setInp] = useState({}), [msg, setMsg] = useState("");
+  const G = [["topic", "נושא", "חובה לפחות מילה אחת כדי שכתבה תופיע"], ["protest", "מחאה", "יחד עם נושא מעלה לחשיבות בינונית"], ["london", "לונדון", "יחד עם נושא ומחאה מעלה לחשיבות גבוהה"], ["high", "דחוף", "יחד עם לונדון מעלה ישר לחשיבות גבוהה"]];
+  const add = k => { const v = (inp[k] || "").split(",").map(s => s.trim().toLowerCase()).filter(s => s && !kw[k].includes(s)); if (v.length) setKw({ ...kw, [k]: [...kw[k], ...v] }); setInp({ ...inp, [k]: "" }); };
+  function exp() { const o = { app: "londondailycheck", at: new Date().toISOString(), data: {} }; BACKUP_KEYS.forEach(k => { const v = load(k, null); if (v) o.data[k] = v; }); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })); a.download = `london-backup-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  async function imp(e) { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const o = JSON.parse(await f.text()); if (o.app !== "londondailycheck" || !o.data) throw 0; if (!confirm("הגיבוי יחליף את הנתונים השמורים במכשיר הזה. להמשיך?")) return; BACKUP_KEYS.forEach(k => k in o.data && save(k, o.data[k])); location.reload(); } catch { setMsg("הקובץ אינו גיבוי תקין של האתר."); } }
+  return h(F, null, Head("הגדרות"), h("div", { className: "sub", style: { marginTop: 0 } }, "מילות מפתח"),
+    G.map(([k, l, d]) => h("div", { key: k, className: "tile", style: { marginBottom: 12 } }, h("b", null, l), h("div", { className: "tile-s", style: { marginBottom: 10 } }, d),
+      h("div", { className: "row", style: { marginBottom: 10 } }, kw[k].map(w => h("span", { key: w, className: "chip" }, h("bdi", null, w), h("button", { "aria-label": "הסר " + w, onClick: () => setKw({ ...kw, [k]: kw[k].filter(x => x !== w) }) }, "×")))),
+      h("form", { className: "row", style: { flexWrap: "nowrap" }, onSubmit: e => { e.preventDefault(); add(k); } }, h("input", { value: inp[k] || "", "aria-label": "הוסף מילה ל" + l, placeholder: "מילה באנגלית, אפשר כמה עם פסיק", onChange: e => setInp({ ...inp, [k]: e.target.value }) }), h("button", { className: "btn2" }, "הוסף")))),
+    h("button", { className: "lnk", onClick: () => confirm("לחזור למילות המפתח המקוריות?") && setKw(HUB.KEYWORDS) }, "איפוס למילים המקוריות"),
+    h("div", { className: "sub" }, "גיבוי והעברה בין מכשירים"), h("p", { className: "tile-s", style: { marginBottom: 10 } }, "כולל אירועים שהוספת, נכסים, הערות, היסטוריה, מילות מפתח וסוגי חשבונות. הקובץ לא מוצפן, שמור אותו במקום פרטי."),
+    h("div", { className: "row" }, h("button", { className: "btn2", onClick: exp }, "הורד גיבוי"), h("label", { className: "btn2", style: { cursor: "pointer" } }, "טען גיבוי", h("input", { type: "file", accept: ".json,application/json", onChange: imp, style: { position: "absolute", width: 1, height: 1, opacity: 0, padding: 0 } }))), msg && h("div", { className: "err-box", role: "alert", style: { marginTop: 10 } }, msg),
+    h("div", { className: "sub" }, "מצב המקורות"), hub ? h(F, null, h("p", { className: "tile-s", style: { marginBottom: 8 } }, hub.live ? "הסורק האוטומטי לא פעיל או לא עדכני, ולכן הנתונים נטענים ישירות מהדפדפן." : "הסורק האוטומטי פעיל. ריצה אחרונה: " + fmtTs(hub.ts)), h("div", { className: "src" }, (hub.sources || []).map((s, i) => h("div", { key: i, className: s.ok ? "d-ok" : "d-err" }, (s.ok ? "✓ " : "✗ ") + s.name + (s.ok ? ` (${s.count})` : ": " + s.error))))) : h("div", { className: "time" }, "עוד לא נטען."),
+    h("div", { className: "sub" }, "התקנה בטלפון"), h("p", { className: "tile-s" }, "באייפון: פתח ב-Safari, לחץ שיתוף ואז \"הוסף למסך הבית\". באנדרואיד: בתפריט של Chrome בחר \"התקנת האפליקציה\". באייפון האפליקציה המותקנת שומרת נתונים בנפרד מ-Safari, אז הורד גיבוי לפני ההתקנה וטען אותו בתוכה."));
+}
+
+// ---------- היום ----------
+function Today({ hub, err, loading, clusters, tr, onTr, events, wx, tfl, go, act }) {
+  const ld = events.filter(e => e.london && e.date >= today()), now = ld.filter(e => e.date === today()), next = ld.filter(e => e.date > today()).slice(0, 4);
+  const w = wxAt(wx, today(), String(new Date().getHours()).padStart(2, "0") + ":00"), bad = tfl && tfl !== "err" ? tfl.filter(l => l.bad) : [];
+  const th = hub && hub.threat, T = th && THREAT[th.level], top = clusters.filter(c => c.level === 3 && Date.now() - new Date(c.items[0].date) < 3 * 864e5).slice(0, 5);
+  return h(F, null, Head("היום בלונדון", fmtD(today())),
+    h("div", { className: "tiles" },
+      h("div", { className: "tile" }, h("div", { className: "tile-l" }, "הפגנות ואירועים היום"), h("div", { className: "tile-v" }, now.length || "אין"), h("div", { className: "tile-s" }, next[0] ? "הבא: " + inDays(next[0].date) : "אין אירועים קרובים")),
+      h("div", { className: "tile" }, h("div", { className: "tile-l" }, "רמת איום טרור בבריטניה"), h("div", { className: "tile-v", style: T && /SEVERE|CRITICAL/.test(th.level) ? { color: "#ff8a7c" } : null }, T ? T[0] : loading ? "טוען..." : "לא זמין"), h("div", { className: "tile-s" }, T ? `${th.level}: ${T[1]}. נבדק ${fmtTs(th.checked)}. ` : null, A("https://www.mi5.gov.uk/threats-and-advice/terrorism-threat-levels", "MI5"))),
+      h("div", { className: "tile" }, h("div", { className: "tile-l" }, "מזג אוויר עכשיו"), h("div", { className: "tile-v" }, w ? `${w.t}° ${WX(w.c)}` : wx === false ? "לא זמין" : "טוען..."), w && h("div", { className: "tile-s" }, `${w.r}% סיכוי לגשם, רוח ${w.w} קמ"ש`)),
+      h("div", { className: "tile" }, h("div", { className: "tile-l" }, "תחבורה (TfL)"), h("div", { className: "tile-v" }, tfl === "err" ? "לא זמין" : !tfl ? "טוען..." : bad.length ? (bad.length === 1 ? "קו אחד משובש" : `${bad.length} קווים משובשים`) : "הכל תקין"), h("div", { className: "tile-s" }, bad.map(b => b.name).join(", ")))),
+    bad.length > 0 && h("details", { className: "tile", style: { marginTop: -18, marginBottom: 24 } }, h("summary", { style: { cursor: "pointer", fontSize: 13 } }, "פירוט שיבושי התחבורה"), bad.map(b => h("div", { key: b.name, style: { marginTop: 10, fontSize: 13 } }, h("b", null, b.name), " · ", b.txt, b.reason && h("div", { className: "orig" }, b.reason)))),
+    now.length > 0 && h(F, null, h("div", { className: "sub" }, "מתקיים היום"), now.map(e => h(EventCard, { key: e.id, e, wx, act }))),
+    h("div", { className: "sub" }, "אירועים קרובים", h("button", { className: "lnk", onClick: () => go(2) }, "לכל האירועים")), next.length ? next.map(e => h(EventCard, { key: e.id, e, wx, act })) : h("div", { className: "empty" }, "אין אירועים קרובים ברשימה."),
+    h("div", { className: "sub" }, "חדשות בחשיבות גבוהה", h("button", { className: "lnk", onClick: () => go(1) }, "לכל החדשות")), loading && !hub ? h(Skeleton) : err ? h("div", { className: "err-box" }, "החדשות לא נטענו: ", err) : top.length ? h("div", { className: "news-list" }, top.map(c => h(NewsItem, { key: c.items[0].link, c, tr, onTr }))) : h("div", { className: "empty" }, "אין כתבות בחשיבות גבוהה מהימים האחרונים."),
+    h("div", { className: "sub" }, "משטרה"), h(Police, { list: hub && hub.police, n: 3 }));
+}
+
+function App() {
+  const [tab, setTab] = useState(0), [hub, setHub] = useState(null), [err, setErr] = useState(null), [loading, setLoading] = useState(true);
+  const [wx, setWx] = useState(null), [tfl, setTfl] = useState(null), [tr, setTr] = useState(() => load("hub_tr_v1", {}));
+  const [kw, setKw] = useStore("hub_kw_v1", HUB.KEYWORDS), [ev, setEv] = useStore("hub_events_v1", { manual: [], ov: {} }), [form, setForm] = useState(null);
+  const refresh = useCallback(async force => {
+    setLoading(true); setErr(null);
+    loadTfl().then(setTfl).catch(() => setTfl("err")); loadWx().then(setWx).catch(() => setWx(false));
+    try { setHub(await loadHub(force === true)); } catch (e) { setErr(e.message); }
     setLoading(false);
   }, []);
+  useEffect(() => { refresh(); const t = setInterval(() => document.visibilityState === "visible" && refresh(), 15 * 6e4); return () => clearInterval(t); }, [refresh]);
+  const clusters = useMemo(() => {
+    const l = ((hub && hub.news) || []).map(i => ({ ...i, ...HUB.analyze(i.title + " " + i.desc, kw) })).filter(i => i.level > 0).sort((a, b) => new Date(b.date) - new Date(a.date));
+    return HUB.cluster(l).sort((a, b) => b.level - a.level || b.ts - a.ts);
+  }, [hub, kw]);
+  // תרגום אוטומטי של הכותרות החשובות בלבד, כדי לא לשרוף את המכסה היומית
   useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
-  const FILTER_OPTS = ["הכל", "סריקות חיפוש", ...FEEDS.map(f => f.name)];
-  const scanNames = SEARCH_SCANS.map(f => f.name);
-  const shown = filter === "הכל" ? news : filter === "סריקות חיפוש" ? news?.filter(n => scanNames.includes(n.source)) : news?.filter(n => n.source === filter);
-  const today = new Date().toLocaleDateString("he-IL", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-  return /*#__PURE__*/React.createElement(ErrorBoundary, null, /*#__PURE__*/React.createElement("style", null, CSS), /*#__PURE__*/React.createElement("div", {
-    dir: "rtl",
-    style: {
-      minHeight: "100vh",
-      background: "#080909",
-      color: "#f0ede6"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "bar"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "logo"
-  }, "מרכז המעקב · לונדון"), /*#__PURE__*/React.createElement("div", {
-    className: "bar-left"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "bar-date"
-  }, today), /*#__PURE__*/React.createElement("div", {
-    className: "live"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "live-dot"
-  }), "חי"))), /*#__PURE__*/React.createElement("div", {
-    className: "hero"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hero-tag"
-  }, "// מעקב יומי // לונדון // בריטניה"), /*#__PURE__*/React.createElement("h1", {
-    className: "hero-h1"
-  }, "הפגנות ", /*#__PURE__*/React.createElement("span", null, "פרו-פלסטיניות"), /*#__PURE__*/React.createElement("br", null), "בלונדון"), /*#__PURE__*/React.createElement("p", {
-    className: "hero-sub"
-  }, "אגרגטור חדשות ואירועים בזמן אמת — Al Jazeera, BBC, Guardian, Independent, Private Eye ועוד + סריקות חיפוש")), /*#__PURE__*/React.createElement("div", {
-    className: "tabs"
-  }, ["חדשות", "אירועים", "אינסטגרם", "מעקב נכסים"].map((t, i) => /*#__PURE__*/React.createElement("button", {
-    key: i,
-    className: `tab${tab === i ? " on" : ""}`,
-    onClick: () => setTab(i)
-  }, t))), /*#__PURE__*/React.createElement("div", {
-    className: "page"
-  }, /*#__PURE__*/React.createElement(ErrorBoundary, null, tab === 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "sec-h"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sec-title"
-  }, "חדשות עדכניות"), news && /*#__PURE__*/React.createElement("div", {
-    className: "sec-count"
-  }, shown?.length || 0, " כתבות")), /*#__PURE__*/React.createElement("div", {
-    className: "toolbar"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "toolbar-r"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "refresh",
-    onClick: fetchNews,
-    disabled: loading
-  }, loading ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("svg", {
-    width: "14",
-    height: "14",
-    viewBox: "0 0 14 14",
-    style: {
-      animation: "spin .7s linear infinite",
-      flexShrink: 0
-    }
-  }, /*#__PURE__*/React.createElement("style", null, "@keyframes spin{to{transform:rotate(360deg)}}"), /*#__PURE__*/React.createElement("circle", {
-    cx: "7",
-    cy: "7",
-    r: "5.5",
-    stroke: "#080909",
-    strokeWidth: "2.5",
-    fill: "none",
-    strokeDasharray: "22",
-    strokeDashoffset: "6"
-  })), "טוען...") : /*#__PURE__*/React.createElement(React.Fragment, null, "↻ רענן חדשות")), updated && !loading && /*#__PURE__*/React.createElement("span", {
-    className: `status ${isFallback ? "status-warn" : "status-ok"}`
-  }, isFallback ? "⚠ מציג נתונים לדוגמה" : `✓ עודכן ${updated}`))), errors.length > 0 && !isFallback && /*#__PURE__*/React.createElement("div", {
-    className: "err-box"
-  }, "⚠ לא הצלחנו לטעון חלק מהמקורות — מוצגים תוצאות חלקיות:", /*#__PURE__*/React.createElement("br", null), errors.map((e, i) => /*#__PURE__*/React.createElement("span", {
-    key: i,
-    style: {
-      display: "block",
-      opacity: .7,
-      fontSize: 12
-    }
-  }, "· ", e))), isFallback && /*#__PURE__*/React.createElement("div", {
-    className: "fallback-banner"
-  }, "⚠ לא הצלחנו לטעון חדשות כרגע — מוצגות כתבות לדוגמה. לחץ \"רענן\" לנסות שוב."), loading && /*#__PURE__*/React.createElement(Skeleton, null), news && !loading && /*#__PURE__*/React.createElement("div", {
-    className: "filters"
-  }, FILTER_OPTS.map(f => /*#__PURE__*/React.createElement("button", {
-    key: f,
-    className: `pill${filter === f ? " on" : ""}`,
-    onClick: () => setFilter(f)
-  }, f))), !loading && shown?.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "news-list"
-  }, shown.map((item, i) => /*#__PURE__*/React.createElement("a", {
-    key: i,
-    className: "news-item",
-    href: item.link,
-    target: "_blank",
-    rel: "noreferrer"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "news-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "news-body"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "news-meta"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "src-badge",
-    style: {
-      background: `${item.color}18`,
-      color: item.color,
-      border: `1px solid ${item.color}30`
-    }
-  }, item.source), /*#__PURE__*/React.createElement("span", {
-    className: "time"
-  }, timeAgo(item.date)), item.score === 3 && /*#__PURE__*/React.createElement("span", {
-    className: "rel-badge rel-3"
-  }, "לונדון"), item.score === 2 && /*#__PURE__*/React.createElement("span", {
-    className: "rel-badge rel-2"
-  }, "הפגנה")), /*#__PURE__*/React.createElement("div", {
-    className: "news-title"
-  }, item.title), item.desc && /*#__PURE__*/React.createElement("div", {
-    className: "news-desc"
-  }, item.desc, item.desc.length >= 200 ? "…" : "")), /*#__PURE__*/React.createElement("div", {
-    className: "news-arrow"
-  }, "←"))))), !loading && shown?.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "לא נמצאו כתבות"), "נסה פילטר אחר או לחץ על \"רענן\"."), logs.length > 0 && !loading && /*#__PURE__*/React.createElement("div", {
-    className: "debug"
-  }, logs.map((l, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: l.startsWith("✓") ? "d-ok" : "d-err"
-  }, l)))), tab === 1 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "sec-h"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sec-title"
-  }, "אירועים קרובים")), /*#__PURE__*/React.createElement("div", {
-    className: "ev-card"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ev-tag"
-  }, "// Palestine Solidarity Campaign //"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-title"
-  }, "PSC — אירועים בלונדון ובבריטניה"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-desc"
-  }, "PSC הוא הארגון הגדול ביותר לסולידריות עם פלסטין בבריטניה. הם מפרסמים את כל ההפגנות, המצעדים, הוויג'ילים ואירועי הקמפיין בלונדון."), /*#__PURE__*/React.createElement("a", {
-    className: "ev-link",
-    href: "https://palestinecampaign.org/events/",
-    target: "_blank",
-    rel: "noreferrer"
-  }, "← פתח: palestinecampaign.org/events")), /*#__PURE__*/React.createElement("div", {
-    className: "ev-card"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ev-tag"
-  }, "// Stop the War Coalition //"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-title"
-  }, "STWC — עצרו את המלחמה"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-desc"
-  }, "ארגון נגד מלחמה המארגן הפגנות ענק בלונדון לעיתים קרובות בשיתוף עם PSC. לוח האירועים שלהם מציג אירועים שלא תמיד מופיעים ב-PSC."), /*#__PURE__*/React.createElement("a", {
-    className: "ev-link",
-    href: "https://www.stopwar.org.uk/events/",
-    target: "_blank",
-    rel: "noreferrer"
-  }, "← פתח: stopwar.org.uk/events")), /*#__PURE__*/React.createElement("div", {
-    className: "ev-card"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ev-tag"
-  }, "// Friends of Al-Aqsa //"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-title"
-  }, "FOA — חברים של אל-אקצא"), /*#__PURE__*/React.createElement("div", {
-    className: "ev-desc"
-  }, "ארגון המתמקד בירושלים וזכויות פלסטיניות, מארגן אירועים, לובינג ופעולות ישירות ברחבי בריטניה."), /*#__PURE__*/React.createElement("a", {
-    className: "ev-link",
-    href: "https://www.foa.org.uk/events",
-    target: "_blank",
-    rel: "noreferrer"
-  }, "← פתח: foa.org.uk/events"))), tab === 2 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "sec-h"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sec-title"
-  }, "חשבונות אינסטגרם"), /*#__PURE__*/React.createElement("div", {
-    className: "sec-count"
-  }, IG_UNIQUE.length, " חשבונות")), /*#__PURE__*/React.createElement("div", {
-    className: "ig-notice"
-  }, /*#__PURE__*/React.createElement("strong", null, "⚠ בדיקה ידנית בלבד"), " — Meta חוסמת כל גישה אוטומטית לאינסטגרם. לחץ \"פתח\" כדי לבדוק כל חשבון. מומלץ לעקוב אחריהם ישירות לעדכונים יומיים."), /*#__PURE__*/React.createElement("div", {
-    className: "ig-grid"
-  }, IG_UNIQUE.map((acc, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: "ig-card"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ig-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ig-av"
-  }, acc.handle[0].toUpperCase()), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "ig-handle"
-  }, "@", acc.handle), /*#__PURE__*/React.createElement("span", {
-    className: "ig-tag-label"
-  }, acc.tag))), /*#__PURE__*/React.createElement("div", {
-    className: "ig-desc"
-  }, acc.desc), /*#__PURE__*/React.createElement("a", {
-    className: "ig-open",
-    href: acc.url,
-    target: "_blank",
-    rel: "noreferrer"
-  }, "פתח באינסטגרם ←"))))), tab === 3 && /*#__PURE__*/React.createElement(PropertiesTab, null))), /*#__PURE__*/React.createElement("div", {
-    className: "footer"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "footer-logo"
-  }, "מרכז המעקב · לונדון"), /*#__PURE__*/React.createElement("div", {
-    className: "footer-src"
-  }, "Al Jazeera · BBC · Guardian · Independent · Reuters · Middle East Eye · Private Eye · Morning Star · Google News"))));
+    let dead = false;
+    (async () => { for (const c of clusters.filter(c => c.level >= 2).slice(0, 15)) { const m = c.items[0]; if (m.he || load("hub_tr_v1", {})[m.title]) continue; try { const v = await translateOne(m.title); if (dead || trBlocked) return; if (v) setTr(p => ({ ...p, [m.title]: v })); } catch { return; } } })();
+    return () => { dead = true; };
+  }, [clusters]);
+  const onTr = async m => { let v = null; try { v = await translateOne(m.title); } catch {} if (v) setTr(p => ({ ...p, [m.title]: v })); else window.open("https://translate.google.com/?sl=en&tl=iw&op=translate&text=" + encodeURIComponent(m.title), "_blank", "noopener"); };
+  const events = useMemo(() => {
+    const auto = (hub && hub.events && hub.events.length ? hub.events : SEED).map(e => ({ ...e, ...(ev.ov[e.id] || {}) })).filter(e => !e.hidden);
+    return [...auto, ...ev.manual].sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+  }, [hub, ev]);
+  const patch = (e, p) => setEv(s => e.manual ? { ...s, manual: s.manual.map(x => x.id === e.id ? { ...x, ...p } : x) } : { ...s, ov: { ...s.ov, [e.id]: { ...(s.ov[e.id] || {}), ...p } } });
+  const act = {
+    verify: e => patch(e, { verified: !e.verified }), edit: e => setForm({ e }),
+    remove: e => e.manual ? confirm(`למחוק את "${e.title}"?`) && setEv(s => ({ ...s, manual: s.manual.filter(x => x.id !== e.id) })) : patch(e, { hidden: true })
+  };
+  const onSave = e => { const old = form.e; if (old) { const d = {}; Object.keys(e).forEach(k => { if (JSON.stringify(e[k]) !== JSON.stringify(old[k]) && !(e[k] === "" && old[k] == null)) d[k] = e[k]; }); patch(old, d); } else { setEv(s => ({ ...s, manual: [...s.manual, { ...e, manual: true, verified: false, id: "m" + Date.now() }] })); setTab(2); } setForm(null); };
+  const go = i => { setTab(i); scrollTo(0, 0); };
+  const c = { hub, err, loading, clusters, tr, onTr, events, wx, act };
+  return h(ErrorBoundary, null, h("div", { dir: "rtl", style: { minHeight: "100vh" } },
+    h("header", { className: "bar" }, h("div", { className: "logo" }, "מרכז המעקב · לונדון"), h("div", { className: "bar-date" }, hub ? "עודכן " + fmtTs(hub.ts) : "")),
+    h("nav", { className: "tabs" }, ["היום", "חדשות", "אירועים", "אינסטגרם", "נכסים", "הגדרות"].map((t, i) => h("button", { key: t, className: "tab" + (tab === i ? " on" : ""), "aria-current": tab === i ? "page" : undefined, onClick: () => go(i) }, t))),
+    h("main", { className: "page" }, h(ErrorBoundary, { key: tab },
+      tab === 0 && h(Today, { ...c, tfl, go }), tab === 1 && h(News, { ...c, refresh: () => refresh(true) }), tab === 2 && h(Events, { ...c, ev, setEv }), tab === 3 && h(Insta, { act }), tab === 4 && h(Props), tab === 5 && h(Settings, { kw, setKw, hub }))),
+    form && h(EventForm, { init: form.e, onSave, onClose: () => setForm(null) }),
+    h("footer", { className: "footer" }, h("div", { className: "footer-logo" }, "מרכז המעקב · לונדון"), h("div", { className: "footer-src" }, "תחבורה: Powered by TfL Open Data · מזג אוויר: Open-Meteo · תרגום: MyMemory"))));
 }
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(/*#__PURE__*/React.createElement(App, null));
-  </script>
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
 </body>
 </html>
