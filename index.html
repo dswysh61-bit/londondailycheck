@@ -805,8 +805,9 @@ function Insta({ act }) {
 }
 
 // ---------- נכסים ----------
+const PROPERTY_GROUPS = [{ name: "מאורו", items: ["53442873", "1204525311471875110"] }, { name: "ארמון", items: ["802025050929634926", "1345707754331681673", "933242236916672467"] }];
 function Props() {
-  const [groups, setGroups] = useStore("hub_prop_groups_v1", []), [st, setSt] = useStore("hub_props_v1", {});
+  const [groups, setGroups] = useStore("hub_prop_groups_v1", PROPERTY_GROUPS), [st, setSt] = useStore("hub_props_v1", {});
   const [txt, setTxt] = useState(""), [open, setOpen] = useState({}), [msg, setMsg] = useState("");
   const T = new Date().toLocaleDateString("he-IL");
   const inG = new Set(groups.flatMap(g => g.items)), orphan = Object.keys(st).filter(id => !inG.has(id));
@@ -823,13 +824,13 @@ function Props() {
     setMsg(n ? `נוספו או עודכנו ${n} נכסים.` : "לא נמצא מספר מודעה בטקסט.");
   }
   function del(id) { if (!confirm(`להסיר את נכס ${id} ואת ההיסטוריה שלו?`)) return; setGroups(g => g.map(x => ({ ...x, items: x.items.filter(i => i !== id) })).filter(x => x.items.length)); setSt(p => { const n = { ...p }; delete n[id]; return n; }); }
-  return h(F, null, Head("מעקב נכסים", `${ids.filter(i => st[i] && st[i].checked === T).length}/${ids.length} נבדקו היום`),
-    h("div", { className: "ig-notice" }, h("strong", null, "פרטי: "), "רשימת הנכסים, ההערות וההיסטוריה נשמרות רק בדפדפן הזה ולא בקוד של האתר. כדי להעביר למכשיר אחר, השתמש בגיבוי שבהגדרות."),
+  return h(F, null, Head("מעקב דירות Airbnb", `${ids.filter(i => st[i] && st[i].checked === T).length}/${ids.length} נבדקו היום`),
+    h("div", { className: "ig-notice" }, h("strong", null, "בדיקה ידנית: "), "פתח כל דירה ב-Airbnb, בדוק זמינות וסמן \"נבדק\". הסטטוסים, ההערות וההיסטוריה נשמרים בדפדפן הזה בלבד. להעברה למכשיר אחר, השתמש בגיבוי שבהגדרות."),
     all.map(g => h("div", { key: g.name, style: { marginBottom: 28 } }, h("div", { className: "prop-group" }, g.name, h("span", { className: "sec-count", style: { marginRight: 10 } }, g.items.length, " נכסים")),
       h("div", { className: "prop-list" }, g.items.map(id => {
         const it = st[id] || {}, done = it.checked === T, log = it.log || [];
         return h("div", { key: id, className: "prop-card" + (done ? " done" : "") },
-          h("div", { className: "prop-top" }, h("div", { style: { minWidth: 0 } }, h("div", { className: "ig-handle" }, "#" + id), h("div", { className: "time" }, it.checked ? "נבדק לאחרונה: " + it.checked : "טרם נבדק")), A("https://www.airbnb.co.uk/rooms/" + id, "פתח ב-Airbnb", "ig-open")),
+          h("div", { className: "prop-top" }, h("div", { style: { minWidth: 0 } }, h("div", { className: "ig-handle" }, "Airbnb #" + id), h("div", { className: "time" }, it.checked ? "נבדק לאחרונה: " + it.checked : "טרם נבדק")), A("https://www.airbnb.co.uk/rooms/" + id, "פתח ב-Airbnb", "ig-open")),
           h("div", { className: "prop-actions" }, h("button", { className: "pill" + (done ? " on" : ""), onClick: () => upd(id, { checked: done ? null : T }, done ? "סימון הבדיקה בוטל" : "נבדק") }, done ? "✓ נבדק היום" : "סמן נבדק"),
             ["פנוי", "תפוס", "חשוד"].map(s => h("button", { key: s, className: "pill" + (it.status === s ? " on" : ""), "aria-pressed": it.status === s, onClick: () => upd(id, { status: it.status === s ? null : s }, it.status === s ? "הסטטוס נוקה" : "סטטוס: " + s) }, s))),
           h("textarea", { className: "prop-note", style: { fontSize: 16 }, "aria-label": "הערות לנכס " + id, placeholder: "הערות (תאריכי הזמנה, שינויים במודעה...)", value: it.note || "", onChange: e => upd(id, { note: e.target.value }), onBlur: e => noteDone(id, e.target.value) }),
